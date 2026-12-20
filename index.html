@@ -17,6 +17,7 @@
 <p class="small">Wähle einen Bereich. Im Adminpanel kannst du die Welt ohne Story frei testen.</p>
 </div><div class="start-info hudbox"><b>AKTE 017</b><p>Berlin, 2026. Dein Bruder Elias ist seit drei Jahren verschwunden. Ein anonymer Brief führt dich zu einem geheimen Archiv.</p><p class="small">Erkunde Orte, sprich mit Personen, sammle Beweise und entscheide, wem du vertraust.</p><div class="start-status"><span>5 KAPITEL</span><span>10 ORTE</span><span>3 ENDEN</span></div></div></div>
 <p class="small">Online-Koop und Sprachchat benötigen einen zusätzlichen Server. Sie sind in diesem Build noch nicht aktiv.</p>
+<p class="small">3D-Modelle: vinish.dev · CC BY 4.0 · Modelle werden bei bestehender Internetverbindung geladen.</p>
 </div></div>
 <div class="modal" id="skinsModal"><div class="panel"><p class="kicker">CHARAKTERANPASSUNG</p><h2>SKINS</h2><p class="small">Wähle deine Spielfigur und passe deinen Namen an.</p>
 <label>Spielername</label><input id="skinName" maxlength="18" value="Noah">
@@ -30,8 +31,11 @@
 <div class="modal" id="modal"><div class="panel"><p class="kicker" id="modalKicker">AKTE 017</p><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalExtra"></div><div class="actions"><button id="modalClose">SCHLIESSEN</button></div></div></div>
 <div class="modal" id="mapModal"><div class="panel"><p class="kicker">BERLIN FILES · NAVIGATION</p><h2>ORTE & ROUTEN</h2><p class="small">Wähle einen freigeschalteten Ort. Die Fahrt folgt einer festgelegten Strecke.</p><div id="placeList"></div><div class="actions"><button class="secondary" id="mapClose">ZURÜCK</button></div></div></div>
 <div class="screen pause hidden" id="pause"><div class="panel"><p class="kicker">SYSTEMPAUSE</p><h2>PAUSE</h2><label>Schwierigkeit ändern</label><select id="pauseDifficulty"><option value="easy">Leicht</option><option value="medium">Mittel</option><option value="hard">Schwer</option></select><div class="actions" style="justify-content:center"><button id="resume">WEITERSPIELEN</button><button class="secondary" id="save">SPEICHERN</button><button class="secondary" id="load">LADEN</button><button class="secondary" id="mainMenu">HAUPTMENÜ</button></div></div></div>
+<script type="importmap">{"imports":{"three":"https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js","three/addons/":"https://cdn.jsdelivr.net/npm/three@0.160.0/examples/jsm/"}}</script>
 <script type="module">
-import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
+import * as THREE from 'three';
+import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
+import { clone as cloneSkeleton } from 'three/addons/utils/SkeletonUtils.js';
 const $=id=>document.getElementById(id);
 const places=[
 {id:'flat',name:'Noahs Wohnung',region:'Berlin',chapter:1,kind:'room'},
@@ -51,19 +55,54 @@ const chapters=[
 {title:'Der Zirkel',objective:'Finde das Hauptquartier und Elias’ letzte Spur.'},
 {title:'Die letzte Akte',objective:'Stelle Elias zur Rede und entscheide über die Beweise.'}];
 let scene,camera,renderer,clock,started=false,locked=false,paused=false,driving=false,routeTarget=null,routeProgress=0;
+const gltfLoader=new GLTFLoader(),modelCache=new Map(),modelMixers=[];
+let sceneToken=0;
+function getGLTF(url){if(!modelCache.has(url))modelCache.set(url,gltfLoader.loadAsync(url));return modelCache.get(url)}
+function addRoomAsset(url,x,y,z,scale=1,rotation=0,token=sceneToken){
+ getGLTF(url).then(gltf=>{if(token!==sceneToken)return;const model=cloneSkeleton(gltf.scene);model.position.set(x,y,z);model.scale.setScalar(scale);model.rotation.y=rotation;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)}).catch(err=>console.warn('3D-Modell konnte nicht geladen werden:',url,err));
+}
+const ASSETS={
+ casual:'https://models.vinish.dev/people/casual-man.glb',
+ businessMan:'https://models.vinish.dev/people/business-man.glb',
+ businessWoman:'https://models.vinish.dev/people/business-woman.glb',
+ doctor:'https://models.vinish.dev/people/doctor.glb',
+ desk:'https://models.vinish.dev/furniture/office-desk.glb',
+ chair:'https://models.vinish.dev/furniture/office-chair.glb',
+ shelf:'https://models.vinish.dev/furniture/bookshelf.glb',
+ bed:'https://models.vinish.dev/furniture/double-bed.glb',
+ lamp:'https://models.vinish.dev/furniture/floor-lamp.glb',
+ sofa:'https://models.vinish.dev/furniture/three-seat-sofa.glb'
+};
 let yaw=0,pitch=0,keys={},objects=[],solids=[],inventory=[],clues=[],visited=new Set(),unlocked=new Set(['flat','city','archive']),storyFlags={},currentPlace='archive',chapterIndex=0,difficulty='medium',testMode=false,playerName='Noah',hintStep=0,dialogueTrust=0;
 const mats={wall:new THREE.MeshStandardMaterial({color:0x454d53,roughness:.95}),floor:new THREE.MeshStandardMaterial({color:0x303940,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x574636,roughness:.85}),metal:new THREE.MeshStandardMaterial({color:0x59636a,metalness:.4,roughness:.55}),dark:new THREE.MeshStandardMaterial({color:0x18212a}),paper:new THREE.MeshStandardMaterial({color:0xc9c0a8}),gold:new THREE.MeshStandardMaterial({color:0xb89a5e,metalness:.7,roughness:.3}),red:new THREE.MeshStandardMaterial({color:0x692d2b})};
 const v=(x,y,z)=>new THREE.Vector3(x,y,z);
 function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3300)}
 function addBox(w,h,d,mat,x,y,z,solid=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(solid)solids.push({x,z,hw:w/2,hd:d/2});return m}
 function addTarget(mesh,title,desc,fn){mesh.userData.action={title,desc,fn};objects.push(mesh);return mesh}
-function addNPC(name,x,z,color,lines){const group=new THREE.Group();const body=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.72,5,10),new THREE.MeshStandardMaterial({color}));body.position.y=1.05;body.castShadow=true;const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshStandardMaterial({color:0xc9a98d,roughness:.8}));head.position.y=1.65;group.add(body,head);group.position.set(x,0,z);scene.add(group);solids.push({x,z,hw:.32,hd:.32});addTarget(body,name,'Eine Person möchte mit dir sprechen.',()=>showDialogue(name,lines));addTarget(head,name,'Eine Person möchte mit dir sprechen.',()=>showDialogue(name,lines))}
+function addNPC(name,x,z,color,lines){
+ const token=sceneToken,placeholder=new THREE.Group();
+ const body=new THREE.Mesh(new THREE.CapsuleGeometry(.25,.72,5,10),new THREE.MeshStandardMaterial({color}));body.position.y=1.05;
+ const head=new THREE.Mesh(new THREE.SphereGeometry(.22,16,12),new THREE.MeshStandardMaterial({color:0xc9a98d,roughness:.8}));head.position.y=1.65;
+ placeholder.add(body,head);placeholder.position.set(x,0,z);scene.add(placeholder);solids.push({x,z,hw:.32,hd:.32});
+ const interact=()=>showDialogue(name,lines);
+ addTarget(body,name,'Eine Person möchte mit dir sprechen.',interact);addTarget(head,name,'Eine Person möchte mit dir sprechen.',interact);
+ const url=name.includes('Dr. Keller')?ASSETS.doctor:name.includes('Mara')?ASSETS.businessWoman:name.includes('Jonas')?ASSETS.businessMan:ASSETS.casual;
+ getGLTF(url).then(gltf=>{
+  if(token!==sceneToken)return;
+  scene.remove(placeholder);
+  const model=cloneSkeleton(gltf.scene);model.position.set(x,0,z);model.rotation.y=Math.PI;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;addTarget(o,name,'Eine Person möchte mit dir sprechen.',interact)}});
+  scene.add(model);
+  const idle=gltf.animations.find(a=>a.name.toLowerCase()==='idle');
+  if(idle){const mixer=new THREE.AnimationMixer(model);mixer.clipAction(idle).play();modelMixers.push(mixer)}
+ }).catch(err=>console.warn('NPC-Modell nicht geladen; Platzhalter bleibt sichtbar:',err));
+}
 function showDialogue(name,lines){const line=typeof lines==='function'?lines():lines;openModal('GESPRÄCH · '+name,line,'');}
 function openModal(title,text,extra=''){ $('modalTitle').textContent=title;$('modalText').textContent=text;$('modalExtra').innerHTML=extra;$('modal').style.display='flex';document.exitPointerLock?.(); }
 function addItem(name){if(!inventory.includes(name)){inventory.push(name);$('items').textContent=inventory.join(' · ');toast('Aufgenommen: '+name)}else toast('Hast du bereits dabei.')}
 function clue(id,name,text){if(!clues.includes(id)){clues.push(id);addItem(name);toast('Neuer Beweis: '+name);$('progressBar').style.width=Math.min(100,clues.length*10)+'%'}checkStoryProgress();openModal(name,text)}
 function checkStoryProgress(){if(chapterIndex===1&&clues.includes('patient_file')&&clues.includes('lab_log')){chapterIndex=2;unlockChapter(3);toast('KAPITEL 2 ABGESCHLOSSEN · Die fünf Gesichter sind freigeschaltet.')}if(chapterIndex===2&&clues.includes('circle_symbol')&&clues.includes('metro_map')&&clues.includes('five_faces')){chapterIndex=3;unlockChapter(4);toast('KAPITEL 3 ABGESCHLOSSEN · Der Zirkel wurde gefunden.')}if(chapterIndex===3&&clues.includes('forest_mark')){chapterIndex=4;unlockChapter(5);toast('KAPITEL 4 ABGESCHLOSSEN · Die letzte Akte wartet im Hauptquartier.')}updateHud()}
-function clearScene(){objects=[];solids=[];while(scene.children.length>0){const o=scene.children[0];scene.remove(o)}}
+function clearScene(){sceneToken++;modelMixers.length=0;objects=[];solids=[];while(scene.children.length>0){const o=scene.children[0];scene.remove(o)}}
 function setupLighting(kind){scene.background=new THREE.Color(kind==='forest'?0x17231e:kind==='street'?0x19232d:0x101923);scene.fog=new THREE.Fog(scene.background,kind==='forest'?12:10,kind==='street'?65:28);scene.add(new THREE.HemisphereLight(0xb7c9dc,0x1b1b1a,kind==='hq'?.45:1.0));const key=new THREE.DirectionalLight(0xffdfb1,kind==='street'?2.0:1.25);key.position.set(-4,8,4);key.castShadow=true;key.shadow.mapSize.set(1024,1024);scene.add(key);const lamp=new THREE.PointLight(0xffdca8,kind==='hq'?12:22,kind==='street'?40:16,2);lamp.position.set(0,3.2,0);scene.add(lamp)}
 function makeRoom(kind){
  const outside=['street','forest'].includes(kind),width=kind==='street'?30:12,depth=kind==='street'?48:12;
@@ -108,23 +147,16 @@ function makeRoom(kind){
   ceilingLamp.position.set(0,3.35,0);scene.add(ceilingLamp);
   const wallLamp=new THREE.PointLight(0xffc987,2.5,7,2);
   wallLamp.position.set(4.9,2.65,-1.5);scene.add(wallLamp);
-  // Desk, drawers, handles, chair and paperwork
-  addBox(2.7,.16,1.15,wood2,-1.65,.98,-1.7);
-  for(const x of [-2.75,-.55])for(const z of [-2.12,-1.28])addBox(.13,.95,.13,trim,x,.46,z);
-  for(let i=0;i<3;i++){addDetail(.65,.22,.07,mats.wood,-2.35+i*.62,.68,-1.08);addDetail(.12,.035,.035,mats.gold,-2.35+i*.62,.69,-1.02)}
-  addBox(.65,.55,.62,mats.wood,-1.65,.32,-.35);
-  addDetail(.72,.08,.72,trim,-1.65,.62,-.35);
-  addDetail(.55,.65,.06,mats.paper,-2.15,1.1,-1.72);
-  addDetail(.18,.035,.13,mats.gold,-1.55,1.1,-1.65);
-  // Full-height bookcase with individually coloured books
-  addBox(1.85,2.65,.48,wood2,4.72,1.32,-4.92);
-  for(let j=0;j<5;j++){
-   addDetail(1.72,.075,.42,trim,4.72,.34+j*.49,-4.63);
-   for(let k=0;k<7;k++){
-    const bookMat=new THREE.MeshStandardMaterial({color:[0x34495a,0x70483b,0x7b6947,0x343d35,0x5b3946,0x9b8b70,0x273b4d][(j+k)%7],roughness:.9});
-    addDetail(.12+((k%3)*.025),.32,.22,bookMat,4.05+k*.22,.54+j*.49,-4.67);
-   }
-  }
+  // Hochwertige, maßstabsgetreue GLB-Möbel statt einfacher Quader.
+  // Die Modelle enthalten eigene Stoff-, Holz- und Metallmaterialien.
+  const assetToken=sceneToken;
+  addRoomAsset(ASSETS.desk,-1.65,0,-1.7,1.45,0,assetToken);
+  addRoomAsset(ASSETS.chair,-1.65,0,-.55,1.0,Math.PI,assetToken);
+  addRoomAsset(ASSETS.shelf,4.72,0,-4.92,1.22,0,assetToken);
+  addRoomAsset(ASSETS.lamp,3.55,0,1.6,1.0,0,assetToken);
+  if(currentPlace==='flat')addRoomAsset(ASSETS.bed,3.1,0,2.8,.92,Math.PI,assetToken);
+  if(currentPlace==='hospital')addRoomAsset(ASSETS.bed,3.0,0,2.6,.9,Math.PI,assetToken);
+  if(currentPlace==='archive')addRoomAsset(ASSETS.sofa,2.9,0,2.5,.9,Math.PI,assetToken);
   // Framed photographs / notice board
   addDetail(1.2,.82,.08,trim,1.75,2.65,-5.78);
   addDetail(1.02,.64,.035,mats.paper,1.75,2.65,-5.72);
@@ -248,7 +280,7 @@ function nearSolid(x,z){const r=.28;return solids.some(s=>x+r>s.x-s.hw&&x-r<s.x+
 function move(dt){if(driving){moveDrive(dt);return}const f=v(-Math.sin(yaw),0,-Math.cos(yaw)),r=v(Math.cos(yaw),0,-Math.sin(yaw)),d=v(0,0,0);if(keys.KeyW)d.add(f);if(keys.KeyS)d.sub(f);if(keys.KeyD)d.add(r);if(keys.KeyA)d.sub(r);if(!d.lengthSq())return;d.normalize().multiplyScalar((difficulty==='easy'?3.8:difficulty==='hard'?2.7:3.2)*dt);let nx=camera.position.x+d.x,nz=camera.position.z+d.z;if(Math.abs(nx)<5.55&&!nearSolid(nx,camera.position.z))camera.position.x=nx;if(Math.abs(nz)<5.55&&!nearSolid(camera.position.x,nz))camera.position.z=nz}
 const ray=new THREE.Raycaster();function aimed(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const hit=ray.intersectObjects(objects,false);return hit.length&&hit[0].distance<3.4?hit[0].object:null}
 function drawMap(){const c=$('minimap'),ctx=c.getContext('2d');ctx.clearRect(0,0,170,170);ctx.fillStyle='#101b26';ctx.fillRect(0,0,170,170);ctx.strokeStyle='#657889';ctx.lineWidth=5;ctx.strokeRect(17,17,136,136);ctx.strokeStyle='#293c4b';ctx.lineWidth=3;ctx.strokeRect(30,30,110,110);ctx.fillStyle='#cbd9e3';ctx.beginPath();ctx.arc(85+camera.position.x*8,85+camera.position.z*8,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d3a75d';ctx.fillRect(95,125,6,6);ctx.fillStyle='#9fb0bf';ctx.font='9px Arial';ctx.fillText(driving?'ROUTE':'AKTUELLER ORT',8,11)}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(started&&locked&&!paused){move(dt);if(!driving){const t=aimed();$('prompt').style.display=t?'block':'none';if(t)$('prompt').textContent='E – '+t.userData.action.title}else $('prompt').style.display='block';drawMap()}renderer.render(scene,camera)}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);for(const mixer of modelMixers)mixer.update(dt);if(started&&locked&&!paused){move(dt);if(!driving){const t=aimed();$('prompt').style.display=t?'block':'none';if(t)$('prompt').textContent='E – '+t.userData.action.title}else $('prompt').style.display='block';drawMap()}renderer.render(scene,camera)}
 let selectedSkin='noah',selectedSkinColor='dark';
 function startGame(admin=false){playerName=playerName||'Noah';difficulty='medium';testMode=admin;if(testMode){unlocked=new Set(places.map(p=>p.id));toast('Admin-Testmodus aktiv – alle Orte freigeschaltet.')}else{unlocked=new Set(['flat','city','archive']);chapterIndex=0;inventory=[];clues=[];storyFlags={}}$('playerTag').textContent=playerName.toUpperCase();$('start').classList.add('hidden');$('skinsModal').style.display='none';$('adminModal').style.display='none';$('hud').style.display='block';started=true;buildLocation('archive');renderer.domElement.requestPointerLock()}
 // Altes Modus-Auswahl-Element entfernt: Der neue Startbildschirm nutzt das separate Adminpanel.
