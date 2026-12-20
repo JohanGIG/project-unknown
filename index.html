@@ -68,7 +68,9 @@ function addRoomAsset(url,x,y,z,targetSize=1,rotation=0,token=sceneToken){
   const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
   const largest=Math.max(size.x,size.y,size.z)||1,scale=targetSize/largest;
   model.scale.setScalar(scale);model.rotation.y=rotation;
-  model.position.set(x,y-bounds.min.y*scale,z);
+  // Zentriere den GLB-Ursprung auf die Modellmitte, damit Platzierungskoordinaten stimmen.
+  const localCenter=bounds.getCenter(new THREE.Vector3());
+  model.position.set(x-localCenter.x*scale,y-bounds.min.y*scale,z-localCenter.z*scale);
   model.updateMatrixWorld(true);const worldBounds=new THREE.Box3().setFromObject(model);const center=worldBounds.getCenter(new THREE.Vector3()),extent=worldBounds.getSize(new THREE.Vector3());if(extent.y>.25&&extent.x>.12&&extent.z>.12)solids.push({x:center.x,z:center.z,hw:Math.max(.12,extent.x*.43),hd:Math.max(.12,extent.z*.43)});
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   scene.add(model);
@@ -192,30 +194,30 @@ function makeRoom(kind){
   // Raumbezogene Möblierung: Möbel stehen passend zur Nutzung und lassen Suchbereiche frei.
   const assetToken=sceneToken;
   if(currentPlace==='archive'){
-   addRoomAsset(ASSETS.bookshelf,-4.55,0,-3.75,2.25,0,assetToken);
-   addRoomAsset(ASSETS.chair,-.25,0,2.75,1.0,Math.PI,assetToken);
-   addRoomAsset(ASSETS.drawer,4.55,0,2.45,1.5,-Math.PI/2,assetToken);
-   addRoomAsset(ASSETS.sofa,3.15,0,-.15,2.2,Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.bookshelf,-5.15,0,-4.55,2.25,0,assetToken);
+   addRoomAsset(ASSETS.chair,-.25,0,4.75,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.drawer,5.15,0,4.55,1.5,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.sofa,5.1,0,-1.15,2.2,Math.PI/2,assetToken);
   }else if(currentPlace==='flat'){
-   addRoomAsset(ASSETS.bedKing,3.35,0,2.55,2.35,Math.PI,assetToken);
-   addRoomAsset(ASSETS.drawer,4.55,0,-2.25,1.45,-Math.PI/2,assetToken);
-   addRoomAsset(ASSETS.chair,-2.55,0,3.0,1.0,Math.PI,assetToken);
-   addRoomAsset(ASSETS.sofa,-1.8,0,-2.8,2.2,0,assetToken);
+   addRoomAsset(ASSETS.bedKing,5.05,0,4.45,2.35,Math.PI,assetToken);
+   addRoomAsset(ASSETS.drawer,5.15,0,-4.5,1.45,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,-5.05,0,4.5,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.sofa,-5.05,0,-4.4,2.2,0,assetToken);
   }else if(currentPlace==='hospital'){
-   addRoomAsset(ASSETS.bed,3.25,0,2.55,2.0,Math.PI,assetToken);
-   addRoomAsset(ASSETS.drawer,-4.55,0,-2.45,1.45,Math.PI/2,assetToken);
-   addRoomAsset(ASSETS.chair,-1.6,0,2.9,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.bed,5.05,0,4.45,2.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.drawer,-5.15,0,-4.5,1.45,Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,-5.05,0,4.5,1.0,Math.PI,assetToken);
   }else if(currentPlace==='villa'){
-   addRoomAsset(ASSETS.sofa,-3.1,0,2.8,2.25,Math.PI/2,assetToken);
-   addRoomAsset(ASSETS.drawer,4.55,0,-2.55,1.45,-Math.PI/2,assetToken);
-   addRoomAsset(ASSETS.chair,2.65,0,3.1,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.sofa,-5.05,0,4.5,2.25,Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.drawer,5.15,0,-4.5,1.45,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,5.05,0,4.5,1.0,Math.PI,assetToken);
    addRoomAsset(ASSETS.carpet,0,.025,.1,3.6,0,assetToken);
   }else if(['lab','factory'].includes(currentPlace)){
-   addRoomAsset(ASSETS.drawer,4.55,0,2.4,1.45,-Math.PI/2,assetToken);
-   addRoomAsset(ASSETS.chair,-2.3,0,3.0,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.drawer,5.15,0,4.5,1.45,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,-5.05,0,4.5,1.0,Math.PI,assetToken);
   }else if(['station','hq'].includes(currentPlace)){
-   addRoomAsset(ASSETS.bookshelf,4.55,0,-3.7,2.1,0,assetToken);
-   addRoomAsset(ASSETS.chair,-2.2,0,3.0,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.bookshelf,5.15,0,-4.5,2.1,0,assetToken);
+   addRoomAsset(ASSETS.chair,-5.05,0,4.5,1.0,Math.PI,assetToken);
   }
   if(!['forest','city'].includes(currentPlace))addRoomAsset(ASSETS.carpet,0,.025,.25,3.2,0,assetToken);
   addRoomAsset(ASSETS.curtains,-4.35,0,-5.45,2.3,0,assetToken);
