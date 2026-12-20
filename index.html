@@ -69,6 +69,7 @@ function addRoomAsset(url,x,y,z,targetSize=1,rotation=0,token=sceneToken){
   const largest=Math.max(size.x,size.y,size.z)||1,scale=targetSize/largest;
   model.scale.setScalar(scale);model.rotation.y=rotation;
   model.position.set(x,y-bounds.min.y*scale,z);
+  model.updateMatrixWorld(true);const worldBounds=new THREE.Box3().setFromObject(model);const center=worldBounds.getCenter(new THREE.Vector3()),extent=worldBounds.getSize(new THREE.Vector3());if(extent.x>.12&&extent.z>.12)solids.push({x:center.x,z:center.z,hw:Math.max(.12,extent.x*.43),hd:Math.max(.12,extent.z*.43)});
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
   scene.add(model);
  }).catch(err=>console.warn('3D-Modell konnte nicht geladen werden:',url,err));
@@ -200,6 +201,50 @@ function makeRoom(kind){
   if(currentPlace==='flat')addRoomAsset(ASSETS.bedKing,3.05,0,2.65,2.25,Math.PI,assetToken);
   if(currentPlace==='hospital')addRoomAsset(ASSETS.bed,3.05,0,2.65,2.0,Math.PI,assetToken);
   if(currentPlace==='archive')addRoomAsset(ASSETS.sofa,2.85,0,2.65,2.25,Math.PI,assetToken);
+  // Zusätzliche, ortsspezifische Ausstattung für klar unterscheidbare Räume.
+  if(currentPlace==='flat'){
+   const kitchen=new THREE.MeshStandardMaterial({color:0x39464d,roughness:.65});
+   addBox(2.8,.95,.62,kitchen,-3.9,.52,3.8);addDetail(2.85,.08,.68,mats.metal,-3.9,1.04,3.8);
+   for(let i=0;i<3;i++){addDetail(.55,.65,.025,warm,-4.75+i*.82,1.42,3.45);addDetail(.06,.58,.035,trim,-4.75+i*.82,1.42,3.42)}
+   addBox(.75,.9,.72,wood2,4.6,.45,-.5);addDetail(.8,.08,.78,mats.gold,4.6,.92,-.5);
+   for(let i=0;i<4;i++)addDetail(.12,.12,.12,mats.gold,4.35+(i%2)*.48,1.02+Math.floor(i/2)*.16,-.5);
+  }
+  if(currentPlace==='archive'){
+   for(let row=0;row<2;row++){const sx=row?5.25:-5.25;addBox(.22,2.65,3.7,mats.dark,sx,1.32,-1.9);for(let level=0;level<5;level++){addDetail(.55,.07,3.7,wood2,sx,level*.48+.35,-1.9);for(let k=0;k<4;k++)addDetail(.28,.34,.58,[mats.paper,mats.red,mats.metal][(k+level)%3],sx+(row?-.18:.18),level*.48+.54,-3.25+k*.9)}}
+   addBox(2.3,.16,1.2,wood2,-.4,.95,1.8);addDetail(.72,.04,.5,mats.paper,-.4,1.06,1.8);addDetail(.4,.55,.04,mats.gold,.7,1.45,-5.7);
+  }
+  if(currentPlace==='villa'){
+   const marble=new THREE.MeshStandardMaterial({color:0x8c8273,roughness:.35,metalness:.08});
+   addDetail(3.2,.08,2.2,marble,0,.03,.5);
+   for(let x of [-4.7,4.7]){addBox(.38,3.35,.38,marble,x,1.67,-4.7,false);addDetail(.68,.16,.68,mats.gold,x,3.35,-4.7);addDetail(.68,.16,.68,mats.gold,x,.12,-4.7)}
+   addBox(2.8,.18,1.2,wood2,1.5,.9,2.6);addDetail(2.55,.08,1.0,mats.paper,1.5,1.03,2.6);
+   for(let i=0;i<3;i++){const vase=new THREE.Mesh(new THREE.CylinderGeometry(.13,.2,.48,12),new THREE.MeshStandardMaterial({color:[0x8c6b4c,0x394e56,0x8a7b62][i],metalness:.25,roughness:.3}));vase.position.set(.65+i*.8,1.34,2.6);scene.add(vase)}
+  }
+  if(currentPlace==='hospital'){
+   for(let x of [-3.6,3.9]){addDetail(.08,2.35,.08,mats.metal,x,1.2,.2);addDetail(1.5,1.8,.05,fabric,x+.7,1.8,.2)}
+   addBox(.8,.58,.12,mats.dark,-3.8,1.65,-5.45,false);addDetail(.62,.38,.025,new THREE.MeshStandardMaterial({color:0x69a9a2,emissive:0x174c48}),-3.8,1.68,-5.37);
+  }
+  if(currentPlace==='lab'){
+   addBox(3.6,1.05,.72,mats.dark,0,.55,-4.85);addDetail(3.35,.06,.58,mats.metal,0,1.12,-4.85);
+   for(let i=0;i<5;i++){const screen=new THREE.MeshStandardMaterial({color:[0x28616a,0x345d72,0x55705c,0x6d5940,0x37536b][i],emissive:0x16333d,emissiveIntensity:.5});addDetail(.48,.38,.035,screen,-1.35+i*.68,1.48,-4.43);addDetail(.12,.08,.04,mats.red,-1.2+i*.68,1.18,-4.4)}
+   for(let i=0;i<3;i++){const tube=new THREE.Mesh(new THREE.CylinderGeometry(.18,.18,.9,16),new THREE.MeshPhysicalMaterial({color:0x8bb8bc,transparent:true,opacity:.35,roughness:.15}));tube.position.set(-4.2+i*.65,1.25,1.9);scene.add(tube);addDetail(.42,.07,.42,mats.metal,-4.2+i*.65,.78,1.9)}
+  }
+  if(currentPlace==='factory'){
+   for(let y of [2.9,3.35]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.12,.12,10.5,12),mats.metal);pipe.rotation.z=Math.PI/2;pipe.position.set(0,y,-5.35);scene.add(pipe)}
+   for(let x of [-4.8,4.8]){const pipe=new THREE.Mesh(new THREE.CylinderGeometry(.14,.14,3.1,12),mats.metal);pipe.position.set(x,1.55,-3.6);scene.add(pipe);addDetail(.45,.16,.4,mats.red,x,.15,-3.6)}
+   addBox(2.8,.16,1.0,wood2,-1.9,.95,3.8);for(let x of [-3,-.8])addBox(.12,.9,.12,mats.metal,x,.45,3.8);
+   for(let i=0;i<6;i++)addDetail(.16,.48,.16,mats.gold,-2.8+i*.35,1.25,3.8);
+  }
+  if(currentPlace==='station'){
+   addDetail(10,.12,.42,new THREE.MeshStandardMaterial({color:0xc2b17b}),0,.08,4.8);
+   addBox(2.8,.18,.55,wood2,0,.62,2.9);for(let x of [-1.15,1.15])addBox(.12,.58,.48,mats.metal,x,.32,2.9);
+   addDetail(3.2,.75,.08,mats.dark,0,2.75,-5.65);addDetail(2.9,.48,.035,new THREE.MeshStandardMaterial({color:0x8aa9a2,emissive:0x1b3430}),0,2.75,-5.58);
+  }
+  if(currentPlace==='hq'){
+   addBox(3.2,.22,2.1,mats.dark,0,.95,.4);addDetail(2.9,.045,1.8,new THREE.MeshStandardMaterial({color:0x42545b}),0,1.09,.4);
+   for(let i=0;i<5;i++){const x=-1.15+i*.58;addDetail(.38,.28,.04,new THREE.MeshStandardMaterial({color:i===2?0x9b5145:0x78918c,emissive:0x243b36}),x,1.16,.2);addDetail(.06,.06,.06,mats.gold,x,1.32,.2)}
+   for(let x of [-4.8,4.8])addDetail(.14,3.2,.14,mats.gold,x,1.6,-4.9);
+  }
   // Framed photographs / notice board
   addDetail(1.2,.82,.08,trim,1.75,2.65,-5.78);
   addDetail(1.02,.64,.035,mats.paper,1.75,2.65,-5.72);
