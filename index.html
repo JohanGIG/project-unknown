@@ -1,181 +1,79 @@
 <!doctype html>
 <html lang="de">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>PROJECT: UNKNOWN</title>
 <style>
-:root{--bg:#090d13;--panel:rgba(12,18,27,.94);--line:#354454;--text:#e8edf2;--muted:#a9b5c2;--accent:#b9d6e8}
-*{box-sizing:border-box}html,body{margin:0;width:100%;height:100%;overflow:hidden;background:var(--bg);color:var(--text);font-family:Inter,Arial,sans-serif}
-canvas{display:block}#game{position:fixed;inset:0}
-.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:radial-gradient(ellipse at center,rgba(17,29,43,.76),rgba(3,6,10,.97));z-index:5;padding:20px}
-.panel{width:min(900px,96vw);max-height:94vh;overflow:auto;background:var(--panel);border:1px solid var(--line);box-shadow:0 25px 90px #000b;padding:28px;border-radius:10px}
-h1{font-size:clamp(34px,6vw,62px);letter-spacing:.13em;margin:0;color:#f0f5f8;font-weight:800}
-.kicker{letter-spacing:.28em;color:#9bb2c4;font-size:11px;margin:0 0 12px}
-.subtitle{color:#b4c1cc;letter-spacing:.12em;margin:8px 0 25px;font-size:13px}
-.grid{display:grid;grid-template-columns:1.1fr .9fr;gap:25px}
-label{display:block;color:#aebdca;font-size:12px;letter-spacing:.12em;text-transform:uppercase;margin:15px 0 7px}
-input,select{width:100%;background:#080d13;color:#eef3f6;border:1px solid #3b4c5d;padding:12px;border-radius:4px;font-size:15px}
-button{background:#dce9f0;color:#101820;border:0;padding:13px 17px;font-weight:700;letter-spacing:.08em;cursor:pointer;border-radius:3px}
-button:hover{background:#fff}button.secondary{background:#172330;color:#dce7ee;border:1px solid #405263}
-button.secondary:hover{background:#223445}
-.actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:22px}
-.preview{height:250px;border:1px solid #334453;background:linear-gradient(#121e2b,#070b10);border-radius:5px;position:relative;overflow:hidden}
-#avatarPreview{width:100%;height:100%}
-.small{color:#8798a7;font-size:12px;line-height:1.5}
-#hud{position:fixed;inset:0;pointer-events:none;display:none}
-#crosshair{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid #e8f4ff;border-radius:50%;transform:translate(-50%,-50%);opacity:.85}
-#prompt{position:absolute;left:50%;top:calc(50% + 24px);transform:translateX(-50%);background:#071019d9;border:1px solid #536575;padding:7px 12px;font-size:12px;color:#eaf1f6;white-space:nowrap}
-#topbar{position:absolute;top:18px;left:18px;right:18px;display:flex;justify-content:space-between;align-items:flex-start}
-.hudbox{background:#071019c9;border:1px solid #344655;padding:10px 13px;font-size:12px;letter-spacing:.08em}
-#inventory{position:absolute;left:18px;bottom:18px;max-width:260px;line-height:1.6}
-#hintBtn{position:absolute;right:18px;bottom:18px;pointer-events:auto}
-#toast{position:fixed;left:50%;bottom:82px;transform:translateX(-50%);background:#0b141eeF;border:1px solid #536575;padding:12px 18px;z-index:7;display:none;max-width:min(620px,90vw);text-align:center;line-height:1.5}
-#modal{position:fixed;inset:0;background:#000a;display:none;align-items:center;justify-content:center;z-index:8;padding:20px}
-#modal .panel{width:min(520px,95vw)}
-#modal p{line-height:1.6;color:#c1ccd5}
-#modal input{font-size:20px;letter-spacing:.3em;text-align:center}
-#pause{position:fixed;inset:0;z-index:9;background:#03070bdc;display:none;align-items:center;justify-content:center}
-#pause .panel{width:min(420px,92vw);text-align:center}
-@media(max-width:700px){.grid{grid-template-columns:1fr}.preview{height:170px}.panel{padding:20px}.subtitle{margin-bottom:10px}}
+:root{color-scheme:dark;font-family:Inter,Arial,sans-serif;background:#080d13;color:#e8eef4}*{box-sizing:border-box}html,body,#game{margin:0;width:100%;height:100%;overflow:hidden}canvas{display:block}#game{position:fixed;inset:0}
+.screen{position:fixed;inset:0;z-index:5;display:flex;align-items:center;justify-content:center;padding:18px;background:radial-gradient(ellipse,#172433eF,#030609f7)}.panel{width:min(760px,96vw);max-height:94vh;overflow:auto;background:#0c141eee;border:1px solid #405366;border-radius:8px;padding:26px;box-shadow:0 20px 80px #000b}h1{font-size:clamp(34px,7vw,66px);letter-spacing:.13em;line-height:1.02;margin:0}h2{letter-spacing:.12em}p{line-height:1.55;color:#bac7d2}.kicker{font-size:11px;letter-spacing:.3em;color:#9eb8ca}.sub{letter-spacing:.15em;font-size:12px;color:#aab9c5;margin:12px 0 25px}.grid{display:grid;grid-template-columns:1fr 1fr;gap:16px}label{display:block;color:#9fb0bf;font-size:11px;letter-spacing:.14em;text-transform:uppercase;margin:13px 0 6px}input,select{width:100%;background:#070d13;border:1px solid #425466;color:#eef4f8;padding:12px;border-radius:4px}button{border:0;border-radius:3px;background:#dce9f0;color:#101a22;font-weight:800;letter-spacing:.08em;padding:12px 16px;cursor:pointer}button.secondary{background:#1b2a38;color:#dce8f0;border:1px solid #42586a}button:hover{filter:brightness(1.15)}.actions{display:flex;gap:9px;flex-wrap:wrap;margin-top:20px}.small{font-size:12px;color:#8596a5}.hidden{display:none!important}
+#hud{position:fixed;inset:0;z-index:2;pointer-events:none;display:none}.hudbox{background:#071019d9;border:1px solid #405365;padding:9px 12px;font-size:11px;letter-spacing:.08em;line-height:1.5}#top{position:absolute;left:14px;top:14px}#minimap{position:absolute;right:14px;top:14px;width:170px;height:170px;background:#071019e8;border:1px solid #66798a;border-radius:5px}#cross{position:absolute;left:50%;top:50%;width:7px;height:7px;border:1px solid white;border-radius:50%;transform:translate(-50%,-50%)}#prompt{position:absolute;top:calc(50% + 24px);left:50%;transform:translateX(-50%);white-space:nowrap}#bag{position:absolute;left:14px;bottom:14px;max-width:290px}#hint{position:absolute;right:14px;bottom:14px;pointer-events:auto}
+#toast{position:fixed;z-index:10;bottom:75px;left:50%;transform:translateX(-50%);background:#101d29;border:1px solid #62788a;padding:12px 18px;display:none;max-width:90vw;text-align:center}#modal{position:fixed;inset:0;z-index:8;background:#000b;display:none;align-items:center;justify-content:center;padding:18px}#modal .panel{width:min(520px,95vw)}#pause{z-index:9}#pause .panel{text-align:center;width:min(430px,94vw)}#adminPanel{border-top:1px solid #34495a;margin-top:22px;padding-top:12px}
+@media(max-width:650px){.grid{grid-template-columns:1fr}#minimap{width:120px;height:120px}}
 </style>
 </head>
-<body>
-<div id="game"></div>
-
-<div class="overlay" id="start">
- <div class="panel">
-  <p class="kicker">A MYSTERY ESCAPE EXPERIENCE</p>
-  <h1>PROJECT:<br>UNKNOWN</h1>
-  <p class="subtitle">AKTE 017 · DAS ARCHIV · BERLIN 2026</p>
-  <div class="grid">
-   <div>
-    <label for="playerName">Dein Name</label><input id="playerName" maxlength="18" value="Noah">
-    <label for="hair">Frisur</label><select id="hair"><option value="short">Kurz</option><option value="long">Mittellang</option><option value="buzz">Sehr kurz</option></select>
-    <label for="hairColor">Haarfarbe</label><select id="hairColor"><option value="#34271f">Dunkelbraun</option><option value="#17191d">Schwarz</option><option value="#8a6544">Hellbraun</option><option value="#b6a078">Blond</option></select>
-    <label for="jacket">Jacke</label><select id="jacket"><option value="#273747">Dunkelblau</option><option value="#343a36">Oliv</option><option value="#292a30">Anthrazit</option><option value="#5a302b">Dunkelrot</option></select>
-    <label for="difficulty">Schwierigkeit</label><select id="difficulty"><option value="easy">Leicht – mehr Hinweise</option><option value="medium" selected>Normal</option><option value="hard">Schwer – weniger Hinweise</option></select>
-   </div>
-   <div>
-    <label>Dein Charakter</label><div class="preview"><div id="avatarPreview"></div></div>
-    <p class="small">Passe deinen Charakter an. Im Spiel bewegst du dich aus der Ich-Perspektive durch einen begehbaren 3D-Raum.</p>
-    <p class="small"><b>Steuerung</b><br>W A S D – bewegen<br>Maus – umsehen<br>E – untersuchen / benutzen<br>ESC – Pause</p>
-   </div>
-  </div>
-  <div class="actions"><button id="startBtn">AKTE ÖFFNEN</button><button class="secondary" id="howBtn">SPIELREGELN</button></div>
-  <p class="small" style="margin-top:16px">Kapitel 1: Das Archiv · Einzelspieler-Prototyp. Online-Koop mit zwei Geräten wird als nächster Schritt ergänzt.</p>
- </div>
-</div>
-
-<div id="hud">
- <div id="crosshair"></div><div id="prompt">E – Untersuchen</div>
- <div id="topbar"><div class="hudbox">PROJECT: UNKNOWN<br><span id="chapter">AKTE 017 · DAS ARCHIV</span></div><div class="hudbox" id="playerLabel">NOAH</div></div>
- <div class="hudbox" id="inventory">INVENTAR<br><span id="items">Leer</span></div>
- <button id="hintBtn">HINWEIS</button>
-</div>
-<div id="toast"></div>
-<div id="modal"><div class="panel"><p class="kicker">AKTE 017</p><h2 id="modalTitle">Dokument</h2><p id="modalText"></p><div id="modalExtra"></div><div class="actions"><button id="modalClose">SCHLIESSEN</button></div></div></div>
-<div id="pause"><div class="panel"><p class="kicker">SYSTEMPAUSE</p><h2>PAUSE</h2><p>Du kannst jederzeit die Schwierigkeit ändern.</p><label for="pauseDifficulty">Schwierigkeit</label><select id="pauseDifficulty"><option value="easy">Leicht</option><option value="medium">Normal</option><option value="hard">Schwer</option></select><div class="actions" style="justify-content:center"><button id="resumeBtn">WEITERSPIELEN</button><button class="secondary" id="quitBtn">ZUM STARTMENÜ</button></div></div></div>
-
+<body><div id="game"></div>
+<div class="screen" id="start"><div class="panel">
+<p class="kicker">A MYSTERY ESCAPE EXPERIENCE</p><h1>PROJECT:<br>UNKNOWN</h1><p class="sub">AKTE 017 · DAS ARCHIV · BERLIN 2026</p>
+<div class="grid"><div>
+<label>Spielername</label><input id="playerName" maxlength="18" value="Noah">
+<label>Schwierigkeit</label><select id="difficulty"><option value="easy">Leicht – viele Hinweise</option><option value="medium" selected>Normal</option><option value="hard">Schwer – wenige Hinweise</option></select>
+<label>Spielmodus</label><select id="mode"><option value="solo">Einzelspieler</option><option value="test">Testmodus (Admin)</option></select>
+<div id="adminPanel" class="hidden"><label>Admin-Code</label><input id="adminCode" type="password" inputmode="numeric" maxlength="8" placeholder="Code eingeben"><p class="small">Testmodus: keine Storywertung, freies Ausprobieren des Prototyps.</p></div>
+<div class="actions"><button id="startBtn">SPIEL STARTEN</button><button class="secondary" id="rulesBtn">STEUERUNG</button></div></div>
+<div><div class="hudbox"><b>PROTOTYP – KAPITEL 1</b><p>Erkunde das Archiv, finde Hinweise und öffne das Zahlenschloss. Möbel und Wände blockieren deinen Weg.</p><p class="small">WASD bewegen · Maus umsehen · E interagieren · ESC Pause · H Hinweis</p></div></div></div>
+<p class="small">Diese Version ist ein spielbarer Einzelspieler-Prototyp. Online-Koop, Sprachchat und die komplette offene Spielwelt benötigen zusätzliche Server- und Entwicklungsarbeit.</p>
+</div></div>
+<div id="hud"><div id="top" class="hudbox">PROJECT: UNKNOWN<br><span id="chapter">AKTE 017 · DAS ARCHIV</span><br><span id="playerTag">NOAH</span></div><canvas id="minimap" width="170" height="170"></canvas><div id="cross"></div><div id="prompt" class="hudbox">E – Untersuchen</div><div id="bag" class="hudbox">INVENTAR<br><span id="items">Leer</span></div><button id="hint">HINWEIS</button></div>
+<div id="toast"></div><div id="modal"><div class="panel"><p class="kicker">AKTE 017</p><h2 id="modalTitle"></h2><p id="modalText"></p><div id="modalExtra"></div><div class="actions"><button id="modalClose">SCHLIESSEN</button></div></div></div>
+<div class="screen hidden" id="pause"><div class="panel"><p class="kicker">SYSTEMPAUSE</p><h2>PAUSE</h2><label>Schwierigkeit</label><select id="pauseDifficulty"><option value="easy">Leicht</option><option value="medium">Normal</option><option value="hard">Schwer</option></select><div class="actions" style="justify-content:center"><button id="resume">WEITERSPIELEN</button><button class="secondary" id="save">SPIELSTAND SPEICHERN</button><button class="secondary" id="menu">HAUPTMENÜ</button></div></div></div>
 <script type="module">
 import * as THREE from 'https://cdn.jsdelivr.net/npm/three@0.160.0/build/three.module.js';
-
-const $=id=>document.getElementById(id);
-let scene,camera,renderer,clock,controlsActive=false,started=false;
-let yaw=0,pitch=0,keys={},objects=[],raycaster=new THREE.Raycaster(),inventory=[],difficulty='medium',hintLevel=0,solved=false,doorOpen=false;
-const player={height:1.7,speed:3.2};
-const mat=(color,rough=.8)=>new THREE.MeshStandardMaterial({color,roughness:rough});
-const mats={
- wall:mat('#4b5155'),floor:mat('#30383d'),dark:mat('#171e24'),metal:mat('#59646b'),wood:mat('#514334'),paper:mat('#c7c0a9'),lamp:mat('#b8a06a'),door:mat('#252e35'),red:mat('#702f2c')
-};
-function box(w,h,d,material,x,y,z,collide=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),material);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(collide)m.userData.solid=true;return m}
-function addInteract(name,desc,fn,mesh){mesh.userData.interact={name,desc,fn};objects.push(mesh);return mesh}
-function makeRoom(){
- scene=new THREE.Scene();scene.background=new THREE.Color('#111820');scene.fog=new THREE.Fog('#111820',8,23);
- camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,80);camera.position.set(0,1.7,5.2);
+const $=id=>document.getElementById(id);let scene,camera,renderer,clock,started=false,locked=false,paused=false,mode='solo',difficulty='medium',yaw=0,pitch=0,keys={},items=[],targets=[],solved=false,doorOpen=false,hintCount=0,playerName='Noah';
+const solids=[];const ray=new THREE.Raycaster();const mats={wall:new THREE.MeshStandardMaterial({color:0x454d53,roughness:.94}),floor:new THREE.MeshStandardMaterial({color:0x303940,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x574636,roughness:.83}),metal:new THREE.MeshStandardMaterial({color:0x59636a,metalness:.45,roughness:.55}),dark:new THREE.MeshStandardMaterial({color:0x18212a}),paper:new THREE.MeshStandardMaterial({color:0xc9c0a8}),gold:new THREE.MeshStandardMaterial({color:0xb89a5e,metalness:.7,roughness:.3}),red:new THREE.MeshStandardMaterial({color:0x692d2b})};
+function block(w,h,d,mat,x,y,z,solid=true){const m=new THREE.Mesh(new THREE.BoxGeometry(w,h,d),mat);m.position.set(x,y,z);m.castShadow=true;m.receiveShadow=true;scene.add(m);if(solid)solids.push({x,z,hw:w/2,hd:d/2});return m}
+function interact(mesh,name,desc,fn){mesh.userData.action={name,desc,fn};targets.push(mesh);return mesh}
+function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3200)}
+function documentBox(title,text){$('modalTitle').textContent=title;$('modalText').textContent=text;$('modalExtra').innerHTML='';$('modal').style.display='flex';document.exitPointerLock?.()}
+function addItem(n){if(!items.includes(n)){items.push(n);$('items').textContent=items.join(' · ');toast('Aufgenommen: '+n)}else toast('Bereits im Inventar.')}
+function makeScene(){
+ scene=new THREE.Scene();scene.background=new THREE.Color(0x101923);scene.fog=new THREE.Fog(0x101923,9,24);camera=new THREE.PerspectiveCamera(72,innerWidth/innerHeight,.1,80);camera.position.set(0,1.7,4.7);
  renderer=new THREE.WebGLRenderer({antialias:true});renderer.setSize(innerWidth,innerHeight);renderer.setPixelRatio(Math.min(devicePixelRatio,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.05;$('game').appendChild(renderer.domElement);
- scene.add(new THREE.HemisphereLight('#a9c1d5','#1a1b1a',1.0));
- const light=new THREE.PointLight('#f0d7a5',32,12,2);light.position.set(0,3.25,0);light.castShadow=true;scene.add(light);
- const floor=box(12,.25,12,mats.floor,0,-.15,0);floor.userData.solid=false;
- box(12,4,.25,mats.wall,0,2,-6);box(.25,4,12,mats.wall,-6,2,0);box(.25,4,12,mats.wall,6,2,0);
- // Back wall split around exit door
- box(4.5,4,.25,mats.wall,-3.75,2,6);box(4.5,4,.25,mats.wall,3.75,2,6);
- box(3,0.5,.25,mats.wall,0,3.75,6);
- // Ceiling beams
- box(12,.18,.3,mats.dark,0,3.95,0,false);box(.2,4,12,mats.dark,-5.7,2,0,false);
- // filing cabinets, shelves and desk
- for(let i=0;i<3;i++){let x=-4.8+i*1.35;box(.95,2.1,.65,mats.metal,x,1,-4.8);for(let j=0;j<4;j++)box(.78,.035,.02,mats.dark,x,0.45+j*.43,-4.46,false)}
- box(2.8,.18,1.2,mats.wood,-1.7,.95,-1.7);box(.14,.95,.14,mats.dark,-2.85,.45,-2.15);box(.14,.95,.14,mats.dark,-.55,.45,-2.15);box(.14,.95,.14,mats.dark,-2.85,.45,-1.25);box(.14,.95,.14,mats.dark,-.55,.45,-1.25);
- // desk lamp
- const lamp=box(.12,.38,.12,mats.lamp,-1.0,1.22,-1.7,false);box(.42,.08,.28,mats.lamp,-1.0,1.43,-1.7,false);
- // paper document
- const doc=box(.55,.025,.42,mats.paper,-2.1,1.06,-1.72,false);
- addInteract('Notiz auf dem Schreibtisch','Eine hastig geschriebene Notiz.',()=>showDoc('Die Notiz','„Wenn du die Wahrheit suchst, beginne dort, wo die Akten enden. Drei Ziffern öffnen den ersten Verschluss. Die Nummer steht auf dem Schlüssel.“'),doc);
- // key on cabinet
- const key= new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,18),mats.lamp);key.rotation.x=Math.PI/2;key.position.set(3.9,1.45,-4.35);scene.add(key);
- addInteract('Metallener Schlüssel','Auf dem Anhänger steht deutlich: 017.',()=>{if(!inventory.includes('Schlüsselanhänger 017')){inventory.push('Schlüsselanhänger 017');updateInventory();toast('Aufgenommen: Schlüsselanhänger 017');}else toast('Du hast den Anhänger bereits untersucht.');},key);
- // keypad on right wall near exit
- const panel=box(.48,.58,.09,mats.dark,1.35,1.55,5.78,false);
- const screen=box(.28,.18,.025,mat('#1c6970',.3),1.35,1.65,5.70,false);
- addInteract('Zahlenschloss','Ein dreistelliges Zahlenschloss. Es wartet auf einen Code.',()=>openCode(),panel);
- // door
- const door=box(2.4,3.2,.22,mats.door,0,1.6,5.9);door.userData.solid=true;
- addInteract('Stahltür','Die Tür führt tiefer in das Archiv.',()=>{if(!solved){toast('Verschlossen. Finde zuerst den richtigen Code.');return;}doorOpen=true;door.rotation.y=-Math.PI/2;door.position.x=1.25;toast('Die Tür entriegelt. Kapitel 1 abgeschlossen!');showDoc('AKTE 017 – FREIGEGEBEN','Hinter der Tür liegt ein dunkler Korridor. Auf einem Monitor erscheint eine Nachricht: „Du bist nicht der Erste, der nach Elias sucht.“\\n\\nENDE DES PROTOTYP-KAPITELS.');},door);
- // props / red wall notice
- const note=box(.9,.65,.035,mats.red,-4.5,2.5,-5.82,false);
- addInteract('Wandtafel','Eine verblasste Archivmarkierung: 017.',()=>showDoc('Wandtafel','ARCHIVBEREICH 017\\nZugang nur mit persönlicher Freigabe.\\n\\nDie Nummer scheint kein Zufall zu sein.'),note);
- // ceiling hanging bulb
- const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshStandardMaterial({color:'#f4d9a1',emissive:'#d69a42',emissiveIntensity:1.4}));bulb.position.set(0,3.35,0);scene.add(bulb);
- // wall vents / visual details
- for(let i=0;i<5;i++)box(.75,.035,.035,mats.dark,3.9,2.9-i*.12,-5.82,false);
+ scene.add(new THREE.HemisphereLight(0xb7c9dc,0x1b1b1a,1.1));const lamp=new THREE.PointLight(0xffdca8,35,13,2);lamp.position.set(0,3.35,0);lamp.castShadow=true;scene.add(lamp);
+ block(12,.25,12,mats.floor,0,-.15,0,false);block(12,4,.25,mats.wall,0,2,-6);block(.25,4,12,mats.wall,-6,2,0);block(.25,4,12,mats.wall,6,2,0);block(4.5,4,.25,mats.wall,-3.75,2,6);block(4.5,4,.25,mats.wall,3.75,2,6);block(3,.5,.25,mats.wall,0,3.75,6);
+ // archivregale
+ for(let i=0;i<3;i++){const x=-4.8+i*1.35;block(.95,2.1,.7,mats.metal,x,1,-4.8);for(let j=0;j<4;j++)block(.78,.035,.025,mats.dark,x,.45+j*.43,-4.43,false)}
+ // Schreibtisch, Schubladen und Papier
+ block(2.8,.18,1.2,mats.wood,-1.7,.95,-1.7);for(const x of [-2.85,-.55])for(const z of [-2.15,-1.25])block(.14,.95,.14,mats.dark,x,.45,z);
+ const paper=block(.55,.025,.42,mats.paper,-2.1,1.06,-1.72,false);interact(paper,'Notiz auf dem Schreibtisch','Eine hastig geschriebene Notiz.',()=>documentBox('Die Notiz','„Wenn du die Wahrheit suchst, beginne dort, wo die Akten enden. Drei Ziffern öffnen den ersten Verschluss. Die Nummer steht auf dem Schlüssel.“'));
+ // Teppich, Bücherregal, Fensterdetails
+ const rug=new THREE.Mesh(new THREE.BoxGeometry(3,.035,2),new THREE.MeshStandardMaterial({color:0x39404a,roughness:1}));rug.position.set(1,0,0);scene.add(rug);
+ block(1.7,2.6,.45,mats.wood,4.7,1.3,-4.9);for(let j=0;j<5;j++)block(1.48,.28,.36,new THREE.MeshStandardMaterial({color:[0x34495a,0x70483b,0x7b6947,0x343d35,0x5b3946][j]}),4.7,.25+j*.45,-4.63,false);
+ block(1.7,1.35,.08,mats.metal,-4.2,2.4,-5.78,false);for(let i=0;i<3;i++)block(.035,1.1,.06,mats.dark,-4.75+i*.55,2.4,-5.7,false);
+ // Schlüssel
+ const key=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,18),mats.gold);key.rotation.x=Math.PI/2;key.position.set(3.9,1.45,-4.3);scene.add(key);interact(key,'Metallener Schlüssel','Der Anhänger trägt die Nummer 017.',()=>addItem('Schlüsselanhänger 017'));
+ const board=block(.9,.65,.035,mats.red,-4.5,2.5,-5.82,false);interact(board,'Wandtafel','Eine verblasste Archivmarkierung.',()=>documentBox('Wandtafel','ARCHIVBEREICH 017 – Zugang nur mit persönlicher Freigabe. Die Nummer scheint kein Zufall zu sein.'));
+ const keypad=block(.48,.58,.09,mats.dark,1.35,1.55,5.78,false);interact(keypad,'Zahlenschloss','Ein dreistelliges Zahlenschloss.',openCode);
+ const door=block(2.4,3.2,.22,mats.wood,0,1.6,5.9);interact(door,'Stahltür','Die Tür führt tiefer in das Archiv.',()=>{if(!solved){toast('Verschlossen. Finde den Code im Raum.');return}doorOpen=true;door.visible=false;solids.splice(solids.findIndex(s=>Math.abs(s.x)<.01&&Math.abs(s.z-5.9)<.2),1);documentBox('AKTE 017 – FREIGEGEBEN','Die Tür öffnet sich. Dahinter liegt ein dunkler Korridor. Auf einem Monitor erscheint: „Du bist nicht der Erste, der nach Elias sucht.“\n\nEnde des spielbaren Kapitel-1-Prototyps.');});
+ // Aktenkisten als Hindernisse
+ block(1.2,.8,.9,mats.wood,3, .4,1.5);block(.8,1.1,.8,mats.metal,-4,.55,1.7);
+ const bulb=new THREE.Mesh(new THREE.SphereGeometry(.12,16,12),new THREE.MeshStandardMaterial({color:0xffe3b2,emissive:0xd69a42,emissiveIntensity:1.2}));bulb.position.set(0,3.35,0);scene.add(bulb);
 }
-function showDoc(title,text){$('modalTitle').textContent=title;$('modalText').textContent=text;$('modalExtra').innerHTML='';$('modal').style.display='flex';document.exitPointerLock?.()}
-function openCode(){
- $('modalTitle').textContent='Zahlenschloss 017';$('modalText').textContent='Gib den dreistelligen Code ein.';$('modalExtra').innerHTML='<input id="codeInput" maxlength="3" inputmode="numeric" placeholder="•••"><div class="actions"><button id="codeSubmit">CODE PRÜFEN</button></div>';
- $('modal').style.display='flex';document.exitPointerLock?.();
- setTimeout(()=>{$('codeInput')?.focus();$('codeSubmit')?.addEventListener('click',()=>{let v=$('codeInput').value;$('modal').style.display='none';if(v==='017'){solved=true;toast('Richtig. Das Schloss klickt. Die Stahltür ist entriegelt.');}else toast('Falscher Code. Untersuche den Raum genauer.');});},0);
-}
-function updateInventory(){$('items').textContent=inventory.length?inventory.join(' · '):'Leer'}
-function toast(t){$('toast').textContent=t;$('toast').style.display='block';clearTimeout(toast.timer);toast.timer=setTimeout(()=>$('toast').style.display='none',3300)}
-function currentTarget(){raycaster.setFromCamera(new THREE.Vector2(0,0),camera);const hits=raycaster.intersectObjects(objects,false);return hits.length&&hits[0].distance<3.2?hits[0].object:null}
-function interact(){const o=currentTarget();if(o?.userData.interact)o.userData.interact.fn();else toast('Hier gibt es gerade nichts zu untersuchen.')}
-function updateMovement(dt){
- const forward=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw));const right=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw));let dir=new THREE.Vector3();
- if(keys.KeyW)dir.add(forward);if(keys.KeyS)dir.sub(forward);if(keys.KeyD)dir.add(right);if(keys.KeyA)dir.sub(right);
- if(dir.lengthSq()){dir.normalize().multiplyScalar(player.speed*dt);const next=camera.position.clone().add(dir);if(Math.abs(next.x)<5.35&&Math.abs(next.z)<5.35){camera.position.x=next.x;camera.position.z=next.z;}}
-}
-function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(started&&controlsActive){updateMovement(dt);const t=currentTarget();$('prompt').style.display=t?'block':'none';if(t)$('prompt').textContent='E – '+t.userData.interact.name; }renderer.render(scene,camera)}
-function initAvatarPreview(){
- const host=$('avatarPreview');const w=host.clientWidth,h=host.clientHeight;const r=new THREE.WebGLRenderer({antialias:true,alpha:true});r.setSize(w,h);r.setPixelRatio(Math.min(devicePixelRatio,2));host.appendChild(r.domElement);
- const s=new THREE.Scene();s.background=new THREE.Color('#101a24');s.add(new THREE.HemisphereLight('#fff1dc','#293441',2));
- const l=new THREE.DirectionalLight('#fff1df',2.2);l.position.set(2,4,3);s.add(l);
- const c=new THREE.PerspectiveCamera(35,w/h,.1,30);c.position.set(0,1.6,5);c.lookAt(0,1.15,0);
- const group=new THREE.Group();s.add(group);
- function part(geo,color,x,y,z){const m=new THREE.Mesh(geo,new THREE.MeshStandardMaterial({color,roughness:.8}));m.position.set(x,y,z);group.add(m);return m}
- const jacket=$('jacket').value,hair=$('hairColor').value,style=$('hair').value;
- part(new THREE.CapsuleGeometry(.43,.62,5,12),jacket,0,1.05,0);
- part(new THREE.SphereGeometry(.29,24,18),'#d0a17e',0,1.82,0);
- part(new THREE.CapsuleGeometry(.3,style==='long'?.22:.08,4,12),hair,0,2.02,0);
- if(style==='long'){part(new THREE.BoxGeometry(.58,.42,.18),hair,0,1.78,-.13)}
- part(new THREE.CylinderGeometry(.13,.16,.78,12),'#222b35',-.2,.35,0);part(new THREE.CylinderGeometry(.13,.16,.78,12),'#222b35',.2,.35,0);
- part(new THREE.CylinderGeometry(.11,.12,.65,12),jacket,-.53,1.05,0);part(new THREE.CylinderGeometry(.11,.12,.65,12),jacket,.53,1.05,0);
- const floor=new THREE.Mesh(new THREE.CircleGeometry(1.3,32),new THREE.MeshStandardMaterial({color:'#202e3a'}));floor.rotation.x=-Math.PI/2;floor.position.y=-.05;group.add(floor);
- function render(){requestAnimationFrame(render);group.rotation.y=Math.sin(performance.now()*.0005)*.12;r.render(s,c)}render();
-}
-makeRoom();clock=new THREE.Clock();initAvatarPreview();loop();
-$('startBtn').onclick=()=>{difficulty=$('difficulty').value;player.speed=difficulty==='easy'?3.5:difficulty==='hard'?2.9:3.2;$('playerLabel').textContent=$('playerName').value.toUpperCase()||'NOAH';$('start').style.display='none';$('hud').style.display='block';started=true;renderer.domElement.requestPointerLock();};
-$('howBtn').onclick=()=>showDoc('SPIELREGELN','Erkunde das Archiv in der Ich-Perspektive. Bewege dich mit WASD und sieh dich mit der Maus um. Wenn ein Objekt markiert ist, drücke E. Lies Dokumente und finde den Code für das Zahlenschloss. Mit HINWEIS bekommst du einen Tipp. ESC öffnet die Pause.');
-$('modalClose').onclick=()=>{$('modal').style.display='none';if(started)renderer.domElement.requestPointerLock()};
-$('hintBtn').onclick=()=>{hintLevel++;let hints=difficulty==='easy'?['Sieh dir die Wandtafel an.','Die Nummer 017 taucht an mehreren Stellen auf.','Der Code lautet 017.']:difficulty==='hard'?['Untersuche Gegenstände, die nicht zur Einrichtung gehören.','Ein Anhänger und eine Archivmarkierung tragen dieselbe Nummer.','Der Code lautet 017.']:['Untersuche den Schlüsselanhänger.','Die Nummer auf dem Anhänger ist wichtig.','Der Code lautet 017.'];toast(hints[Math.min(hintLevel-1,2)]);};
-document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&started&&controlsActive)interact();if(e.code==='Escape'&&started){$('pause').style.display='flex';controlsActive=false;}});
-document.addEventListener('keyup',e=>keys[e.code]=false);
-document.addEventListener('mousemove',e=>{if(!controlsActive)return;yaw-=e.movementX*.0022;pitch-=e.movementY*.0022;pitch=Math.max(-1.35,Math.min(1.35,pitch));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0);});
-document.addEventListener('pointerlockchange',()=>{controlsActive=document.pointerLockElement===renderer.domElement;if(started&&$('pause').style.display!=='flex'&&!controlsActive&&$('modal').style.display!=='flex'){$('pause').style.display='flex';}});
-$('resumeBtn').onclick=()=>{difficulty=$('pauseDifficulty').value;player.speed=difficulty==='easy'?3.5:difficulty==='hard'?2.9:3.2;$('pause').style.display='none';renderer.domElement.requestPointerLock()};
-$('quitBtn').onclick=()=>{document.exitPointerLock?.();$('pause').style.display='none';$('hud').style.display='none';$('start').style.display='flex';started=false;};
-$('pauseDifficulty').value='medium';
-$('jacket').onchange=()=>{ /* preview is intentionally a simple preset preview; selection is saved on start */ };
-addEventListener('resize',()=>{if(!camera||!renderer)return;camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
-</script>
-</body>
-</html>
+function openCode(){if(!items.includes('Schlüsselanhänger 017'))toast('Der Zahlencode ist noch nicht klar. Untersuche den Schlüssel.');$('modalTitle').textContent='Zahlenschloss 017';$('modalText').textContent='Gib den dreistelligen Code ein.';$('modalExtra').innerHTML='<input id="codeInput" maxlength="3" inputmode="numeric" placeholder="•••"><div class="actions"><button id="checkCode">CODE PRÜFEN</button></div>';$('modal').style.display='flex';document.exitPointerLock?.();setTimeout(()=>{$('codeInput')?.focus();$('checkCode')?.addEventListener('click',()=>{const v=$('codeInput').value;$('modal').style.display='none';if(v==='017'){solved=true;toast('Richtig! Das Schloss klickt.');}else toast('Falscher Code. Untersuche den Raum weiter.');})},0)}
+function nearSolid(x,z){const r=.28;return solids.some(s=>x+r>s.x-s.hw&&x-r<s.x+s.hw&&z+r>s.z-s.hd&&z-r<s.z+s.hd)}
+function move(dt){const f=new THREE.Vector3(-Math.sin(yaw),0,-Math.cos(yaw)),r=new THREE.Vector3(Math.cos(yaw),0,-Math.sin(yaw)),d=new THREE.Vector3();if(keys.KeyW)d.add(f);if(keys.KeyS)d.sub(f);if(keys.KeyD)d.add(r);if(keys.KeyA)d.sub(r);if(!d.lengthSq())return;d.normalize().multiplyScalar((difficulty==='easy'?3.7:difficulty==='hard'?2.8:3.2)*dt);let nx=camera.position.x+d.x,nz=camera.position.z+d.z;if(Math.abs(nx)<5.55&&!nearSolid(nx,camera.position.z))camera.position.x=nx;if(Math.abs(nz)<5.55&&!nearSolid(camera.position.x,nz))camera.position.z=nz}
+function target(){ray.setFromCamera(new THREE.Vector2(0,0),camera);const hit=ray.intersectObjects(targets,false);return hit.length&&hit[0].distance<3.2?hit[0].object:null}
+function drawMap(){const c=$('minimap'),ctx=c.getContext('2d');ctx.clearRect(0,0,170,170);ctx.fillStyle='#101b26';ctx.fillRect(0,0,170,170);ctx.strokeStyle='#657889';ctx.lineWidth=5;ctx.strokeRect(17,17,136,136);ctx.strokeStyle='#293c4b';ctx.lineWidth=3;ctx.strokeRect(30,30,110,110);ctx.fillStyle='#cbd9e3';ctx.beginPath();ctx.arc(85+camera.position.x*8,85+camera.position.z*8,4,0,Math.PI*2);ctx.fill();ctx.fillStyle='#d3a75d';ctx.fillRect(96,129,6,6);ctx.fillStyle='#9fb0bf';ctx.font='9px Arial';ctx.fillText('ARCHIV',8,11)}
+function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(started&&locked&&!paused){move(dt);const t=target();$('prompt').style.display=t?'block':'none';if(t)$('prompt').textContent='E – '+t.userData.action.name;drawMap()}renderer.render(scene,camera)}
+function startGame(){playerName=$('playerName').value.trim()||'Noah';difficulty=$('difficulty').value;mode=$('mode').value;if(mode==='test'&&$('adminCode').value!=='4545'){toast('Admin-Code falsch.');return}if(mode==='test')toast('Testmodus aktiv – Storyfortschritt wird nicht gewertet.');$('playerTag').textContent=playerName.toUpperCase();$('start').classList.add('hidden');$('hud').style.display='block';started=true;renderer.domElement.requestPointerLock()}
+$('mode').onchange=()=>{$('adminPanel').classList.toggle('hidden',$('mode').value!=='test')};
+$('startBtn').onclick=startGame;$('rulesBtn').onclick=()=>documentBox('STEUERUNG','WASD: bewegen · Maus: umsehen · E: Objekt untersuchen oder benutzen · H: Hinweis · ESC: Pause. Gegenstände und Möbel blockieren deinen Weg.');
+$('modalClose').onclick=()=>{$('modal').style.display='none';if(started&&!paused)renderer.domElement.requestPointerLock()};
+$('hint').onclick=()=>{hintCount++;const h=difficulty==='easy'?['Untersuche den Schlüssel auf dem Aktenschrank.','Die Nummer 017 taucht an mehreren Stellen auf.','Der Code lautet 017.']:difficulty==='hard'?['Achte auf Gegenstände, die nicht zur Einrichtung gehören.','Ein Anhänger und eine Archivmarkierung tragen dieselbe Nummer.','Der Code lautet 017.']:['Untersuche den Metallanhänger.','Die Nummer auf dem Anhänger ist wichtig.','Der Code lautet 017.'];toast(h[Math.min(hintCount-1,2)])};
+document.addEventListener('keydown',e=>{keys[e.code]=true;if(e.code==='KeyE'&&started&&locked&&!paused){const t=target();if(t)t.userData.action.fn();else toast('Hier gibt es nichts zu untersuchen.')}if(e.code==='Escape'&&started){paused=true;$('pause').classList.remove('hidden');document.exitPointerLock?.()}});
+document.addEventListener('keyup',e=>keys[e.code]=false);document.addEventListener('mousemove',e=>{if(!locked||paused)return;yaw-=e.movementX*.0022;pitch=Math.max(-1.3,Math.min(1.3,pitch-e.movementY*.0022));camera.rotation.order='YXZ';camera.rotation.set(pitch,yaw,0)});
+document.addEventListener('pointerlockchange',()=>{locked=document.pointerLockElement===renderer.domElement;if(started&&!locked&&!paused&&$('modal').style.display!=='flex'){paused=true;$('pause').classList.remove('hidden')}});
+$('resume').onclick=()=>{difficulty=$('pauseDifficulty').value;paused=false;$('pause').classList.add('hidden');renderer.domElement.requestPointerLock()};
+$('save').onclick=()=>{localStorage.setItem('projectUnknownSave',JSON.stringify({playerName,difficulty,items,solved,camera:{x:camera.position.x,z:camera.position.z}}));toast('Spielstand auf diesem Gerät gespeichert.')};
+$('menu').onclick=()=>{document.exitPointerLock?.();paused=false;started=false;$('pause').classList.add('hidden');$('hud').style.display='none';$('start').classList.remove('hidden')};
+makeScene();clock=new THREE.Clock();loop();addEventListener('resize',()=>{camera.aspect=innerWidth/innerHeight;camera.updateProjectionMatrix();renderer.setSize(innerWidth,innerHeight)});
+</script></body></html>
