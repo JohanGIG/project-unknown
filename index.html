@@ -62,16 +62,16 @@ function addRoomAsset(url,x,y,z,scale=1,rotation=0,token=sceneToken){
  getGLTF(url).then(gltf=>{if(token!==sceneToken)return;const model=cloneSkeleton(gltf.scene);model.position.set(x,y,z);model.scale.setScalar(scale);model.rotation.y=rotation;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)}).catch(err=>console.warn('3D-Modell konnte nicht geladen werden:',url,err));
 }
 const ASSETS={
- casual:'https://characters.vinish.dev/h1-base-bodies/man-average.glb',
- businessMan:'https://characters.vinish.dev/h1-base-bodies/man-average.glb',
- businessWoman:'https://characters.vinish.dev/h1-base-bodies/woman-average.glb',
- doctor:'https://characters.vinish.dev/h1-base-bodies/man-average.glb',
+ casual:'https://models.vinish.dev/people/casual-man.glb',
+ businessMan:'https://models.vinish.dev/people/casual-man.glb',
+ businessWoman:'https://models.vinish.dev/people/business-woman.glb',
+ doctor:'https://models.vinish.dev/people/casual-man.glb',
  desk:'https://models.vinish.dev/furniture/office-desk.glb',
  chair:'https://models.vinish.dev/furniture/office-chair.glb',
  shelf:'https://models.vinish.dev/furniture/bookshelf.glb',
  bed:'https://models.vinish.dev/furniture/double-bed.glb',
  lamp:'https://models.vinish.dev/furniture/floor-lamp.glb',
- sofa:'https://models.vinish.dev/furniture/three-seat-sofa.glb'
+ sofa:'https://models.vinish.dev/furniture/sofa.glb'
 };
 let yaw=0,pitch=0,keys={},objects=[],solids=[],inventory=[],clues=[],visited=new Set(),unlocked=new Set(['flat','city','archive']),storyFlags={},currentPlace='archive',chapterIndex=0,difficulty='medium',testMode=false,playerName='Noah',hintStep=0,dialogueTrust=0;
 const mats={wall:new THREE.MeshStandardMaterial({color:0x454d53,roughness:.95}),floor:new THREE.MeshStandardMaterial({color:0x303940,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x574636,roughness:.85}),metal:new THREE.MeshStandardMaterial({color:0x59636a,metalness:.4,roughness:.55}),dark:new THREE.MeshStandardMaterial({color:0x18212a}),paper:new THREE.MeshStandardMaterial({color:0xc9c0a8}),gold:new THREE.MeshStandardMaterial({color:0xb89a5e,metalness:.7,roughness:.3}),red:new THREE.MeshStandardMaterial({color:0x692d2b})};
