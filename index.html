@@ -137,7 +137,7 @@ function drawMap(){const c=$('minimap'),ctx=c.getContext('2d');ctx.clearRect(0,0
 function loop(){requestAnimationFrame(loop);const dt=Math.min(clock.getDelta(),.05);if(started&&locked&&!paused){move(dt);if(!driving){const t=aimed();$('prompt').style.display=t?'block':'none';if(t)$('prompt').textContent='E – '+t.userData.action.title}else $('prompt').style.display='block';drawMap()}renderer.render(scene,camera)}
 let selectedSkin='noah',selectedSkinColor='dark';
 function startGame(admin=false){playerName=playerName||'Noah';difficulty='medium';testMode=admin;if(testMode){unlocked=new Set(places.map(p=>p.id));toast('Admin-Testmodus aktiv – alle Orte freigeschaltet.')}else{unlocked=new Set(['flat','city','archive']);chapterIndex=0;inventory=[];clues=[];storyFlags={}}$('playerTag').textContent=playerName.toUpperCase();$('start').classList.add('hidden');$('skinsModal').style.display='none';$('adminModal').style.display='none';$('hud').style.display='block';started=true;buildLocation('archive');renderer.domElement.requestPointerLock()}
-$('mode').onchange=()=>$('adminField').classList.toggle('hidden',$('mode').value!=='test');
+// Altes Modus-Auswahl-Element entfernt: Der neue Startbildschirm nutzt das separate Adminpanel.
 $('startBtn').onclick=()=>startGame(false);
 $('skinsBtn').onclick=()=>{ $('skinName').value=playerName;$('skinChoice').value=selectedSkin;$('skinColor').value=selectedSkinColor;$('skinsModal').style.display='flex';document.exitPointerLock?.()};
 $('saveSkin').onclick=()=>{playerName=$('skinName').value.trim()||'Noah';selectedSkin=$('skinChoice').value;selectedSkinColor=$('skinColor').value;$('skinsModal').style.display='none';toast('Skin-Auswahl gespeichert: '+$('skinChoice').selectedOptions[0].text)};
