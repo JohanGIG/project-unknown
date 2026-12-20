@@ -17,7 +17,7 @@
 <p class="small">Wähle einen Bereich. Im Adminpanel kannst du die Welt ohne Story frei testen.</p>
 </div><div class="start-info hudbox"><b>AKTE 017</b><p>Berlin, 2026. Dein Bruder Elias ist seit drei Jahren verschwunden. Ein anonymer Brief führt dich zu einem geheimen Archiv.</p><p class="small">Erkunde Orte, sprich mit Personen, sammle Beweise und entscheide, wem du vertraust.</p><div class="start-status"><span>5 KAPITEL</span><span>10 ORTE</span><span>3 ENDEN</span></div></div></div>
 <p class="small">Online-Koop und Sprachchat benötigen einen zusätzlichen Server. Sie sind in diesem Build noch nicht aktiv.</p>
-<p class="small">3D-Modelle: CHAR-02 (CC0-Basis, Mixamo-Animationen); Schreibtisch, Bücherregal und Sofa von Prop Commons (CC0). Modelle werden bei Internetverbindung geladen.</p>
+<p class="small">Personen: MakeHuman/MPFB-basierte CC0-Modelle von Innerscene. Möbel und Raumobjekte: CC0-GLB-Bibliothek von XXIautomate. Laden benötigt Internet.</p>
 </div></div>
 <div class="modal" id="skinsModal"><div class="panel"><p class="kicker">CHARAKTERANPASSUNG</p><h2>SKINS</h2><p class="small">Wähle deine Spielfigur und passe deinen Namen an.</p>
 <label>Spielername</label><input id="skinName" maxlength="18" value="Noah">
@@ -58,21 +58,48 @@ let scene,camera,renderer,clock,started=false,locked=false,paused=false,driving=
 const gltfLoader=new GLTFLoader(),modelCache=new Map(),modelMixers=[];
 let sceneToken=0;
 function getGLTF(url){if(!modelCache.has(url))modelCache.set(url,gltfLoader.loadAsync(url));return modelCache.get(url)}
-function addRoomAsset(url,x,y,z,scale=1,rotation=0,token=sceneToken){
+function addRoomAsset(url,x,y,z,targetSize=1,rotation=0,token=sceneToken){
  if(!url)return;
- getGLTF(url).then(gltf=>{if(token!==sceneToken)return;const model=cloneSkeleton(gltf.scene);model.position.set(x,y,z);model.scale.setScalar(scale);model.rotation.y=rotation;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)}).catch(err=>console.warn('3D-Modell konnte nicht geladen werden:',url,err));
+ getGLTF(url).then(gltf=>{
+  if(token!==sceneToken)return;
+  const model=cloneSkeleton(gltf.scene);
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+  const largest=Math.max(size.x,size.y,size.z)||1,scale=targetSize/largest;
+  model.scale.setScalar(scale);model.rotation.y=rotation;
+  model.position.set(x,y-bounds.min.y*scale,z);
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  scene.add(model);
+ }).catch(err=>console.warn('3D-Modell konnte nicht geladen werden:',url,err));
+}
+function addHumanModel(url,x,z,token){
+ getGLTF(url).then(gltf=>{
+  if(token!==sceneToken)return;
+  const model=cloneSkeleton(gltf.scene);
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+  const scale=1.72/(size.y||1);
+  model.scale.setScalar(scale);model.position.set(x,-bounds.min.y*scale,z);model.rotation.y=Math.PI;
+  model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});
+  scene.add(model);
+  const clip=gltf.animations[0];
+  if(clip){const mixer=new THREE.AnimationMixer(model);mixer.clipAction(clip).play();modelMixers.push(mixer)}
+ }).catch(err=>console.warn('Personenmodell konnte nicht geladen werden:',url,err));
 }
 const ASSETS={
- casual:'https://raw.githubusercontent.com/UranusMinh/char-viewer/main/models/CHAR-02.glb',
- businessMan:'https://raw.githubusercontent.com/UranusMinh/char-viewer/main/models/CHAR-02.glb',
- businessWoman:'https://raw.githubusercontent.com/UranusMinh/char-viewer/main/models/CHAR-02.glb',
- doctor:'https://raw.githubusercontent.com/UranusMinh/char-viewer/main/models/CHAR-02.glb',
- desk:'https://propcommons.github.io/propcommons/assets/mattashes/office-desk/v2/model.glb',
- chair:null,
- shelf:'https://propcommons.github.io/propcommons/assets/mattashes/bookshelf/v2/model.glb',
- bed:null,
- lamp:null,
- sofa:'https://propcommons.github.io/propcommons/assets/mattashes/sofa/v1/model.glb'
+ casual:'https://www.innerscene.com/api/library/idle-standing-sam-3d-person-animated-1f9f1217/download',
+ businessMan:'https://www.innerscene.com/api/library/idle-standing-harper-3d-person-animated-ba9bc23f/download',
+ businessWoman:'https://www.innerscene.com/api/library/idle-standing-maya-3d-person-animated-22b686d6/download',
+ doctor:'https://www.innerscene.com/api/library/idle-standing-harper-3d-person-animated-ba9bc23f/download',
+ bookshelf:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/bookshelf.glb',
+ chair:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/chair-1.glb',
+ bed:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/bed-single.glb',
+ bedKing:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/bed-king.glb',
+ sofa:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/couch-large-1.glb',
+ carpet:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/carpet-1.glb',
+ curtains:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/curtains-double.glb',
+ drawer:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/drawer-1.glb',
+ door:'https://huggingface.co/datasets/XXIautomate/realm-cc0-library/resolve/main/house-interior/door-5.glb'
 };
 let yaw=0,pitch=0,keys={},objects=[],solids=[],inventory=[],clues=[],visited=new Set(),unlocked=new Set(['flat','city','archive']),storyFlags={},currentPlace='archive',chapterIndex=0,difficulty='medium',testMode=false,playerName='Noah',hintStep=0,dialogueTrust=0;
 const mats={wall:new THREE.MeshStandardMaterial({color:0x454d53,roughness:.95}),floor:new THREE.MeshStandardMaterial({color:0x303940,roughness:1}),wood:new THREE.MeshStandardMaterial({color:0x574636,roughness:.85}),metal:new THREE.MeshStandardMaterial({color:0x59636a,metalness:.4,roughness:.55}),dark:new THREE.MeshStandardMaterial({color:0x18212a}),paper:new THREE.MeshStandardMaterial({color:0xc9c0a8}),gold:new THREE.MeshStandardMaterial({color:0xb89a5e,metalness:.7,roughness:.3}),red:new THREE.MeshStandardMaterial({color:0x692d2b})};
@@ -91,11 +118,15 @@ function addNPC(name,x,z,color,lines){
  getGLTF(url).then(gltf=>{
   if(token!==sceneToken)return;
   scene.remove(placeholder);
-  const model=cloneSkeleton(gltf.scene);model.position.set(x,0,z);model.rotation.y=Math.PI;
+  const model=cloneSkeleton(gltf.scene);
+  model.updateMatrixWorld(true);
+  const bounds=new THREE.Box3().setFromObject(model),size=bounds.getSize(new THREE.Vector3());
+  const scale=1.72/(size.y||1);
+  model.scale.setScalar(scale);model.position.set(x,-bounds.min.y*scale,z);model.rotation.y=Math.PI;
   model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true;addTarget(o,name,'Eine Person möchte mit dir sprechen.',interact)}});
   scene.add(model);
-  const idle=gltf.animations.find(a=>a.name.toLowerCase()==='idle');
-  if(idle){const mixer=new THREE.AnimationMixer(model);mixer.clipAction(idle).play();modelMixers.push(mixer)}
+  const clip=gltf.animations[0];
+  if(clip){const mixer=new THREE.AnimationMixer(model);mixer.clipAction(clip).play();modelMixers.push(mixer)}
  }).catch(err=>console.warn('NPC-Modell nicht geladen; Platzhalter bleibt sichtbar:',err));
 }
 function showDialogue(name,lines){const line=typeof lines==='function'?lines():lines;openModal('GESPRÄCH · '+name,line,'');}
@@ -151,13 +182,15 @@ function makeRoom(kind){
   // Hochwertige, maßstabsgetreue GLB-Möbel statt einfacher Quader.
   // Die Modelle enthalten eigene Stoff-, Holz- und Metallmaterialien.
   const assetToken=sceneToken;
-  addRoomAsset(ASSETS.desk,-1.65,0,-1.7,1.45,0,assetToken);
-  addRoomAsset(ASSETS.chair,-1.65,0,-.55,1.0,Math.PI,assetToken);
-  addRoomAsset(ASSETS.shelf,4.72,0,-4.92,1.22,0,assetToken);
-  addRoomAsset(ASSETS.lamp,3.55,0,1.6,1.0,0,assetToken);
-  if(currentPlace==='flat')addRoomAsset(ASSETS.bed,3.1,0,2.8,.92,Math.PI,assetToken);
-  if(currentPlace==='hospital')addRoomAsset(ASSETS.bed,3.0,0,2.6,.9,Math.PI,assetToken);
-  if(currentPlace==='archive')addRoomAsset(ASSETS.sofa,2.9,0,2.5,.9,Math.PI,assetToken);
+  // Echte GLB-Requisiten aus einer CC0-Bibliothek, auf Raummaß skaliert.
+  addRoomAsset(ASSETS.bookshelf,4.55,0,-3.9,2.15,0,assetToken);
+  addRoomAsset(ASSETS.chair,-1.65,0,-.45,1.05,Math.PI,assetToken);
+  addRoomAsset(ASSETS.carpet,0,.025,.25,3.6,0,assetToken);
+  addRoomAsset(ASSETS.curtains,-4.35,0,-5.45,2.3,0,assetToken);
+  addRoomAsset(ASSETS.drawer,-4.65,0,2.35,1.45,Math.PI/2,assetToken);
+  if(currentPlace==='flat')addRoomAsset(ASSETS.bedKing,3.05,0,2.65,2.25,Math.PI,assetToken);
+  if(currentPlace==='hospital')addRoomAsset(ASSETS.bed,3.05,0,2.65,2.0,Math.PI,assetToken);
+  if(currentPlace==='archive')addRoomAsset(ASSETS.sofa,2.85,0,2.65,2.25,Math.PI,assetToken);
   // Framed photographs / notice board
   addDetail(1.2,.82,.08,trim,1.75,2.65,-5.78);
   addDetail(1.02,.64,.035,mats.paper,1.75,2.65,-5.72);
