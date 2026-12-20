@@ -62,10 +62,10 @@ function addRoomAsset(url,x,y,z,scale=1,rotation=0,token=sceneToken){
  getGLTF(url).then(gltf=>{if(token!==sceneToken)return;const model=cloneSkeleton(gltf.scene);model.position.set(x,y,z);model.scale.setScalar(scale);model.rotation.y=rotation;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)}).catch(err=>console.warn('3D-Modell konnte nicht geladen werden:',url,err));
 }
 const ASSETS={
- casual:'https://models.vinish.dev/people/casual-man.glb',
- businessMan:'https://models.vinish.dev/people/business-man.glb',
- businessWoman:'https://models.vinish.dev/people/business-woman.glb',
- doctor:'https://models.vinish.dev/people/doctor.glb',
+ casual:'https://characters.vinish.dev/h1-base-bodies/man-average.glb',
+ businessMan:'https://characters.vinish.dev/h1-base-bodies/man-average.glb',
+ businessWoman:'https://characters.vinish.dev/h1-base-bodies/woman-average.glb',
+ doctor:'https://characters.vinish.dev/h1-base-bodies/man-average.glb',
  desk:'https://models.vinish.dev/furniture/office-desk.glb',
  chair:'https://models.vinish.dev/furniture/office-chair.glb',
  shelf:'https://models.vinish.dev/furniture/bookshelf.glb',
