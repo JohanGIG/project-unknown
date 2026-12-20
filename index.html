@@ -78,9 +78,15 @@ function makeRoom(kind){
   addBox(width,4,.25,mats.wall,0,2,-depth/2);
   addBox(.25,4,depth,mats.wall,-width/2,2,0);
   addBox(.25,4,depth,mats.wall,width/2,2,0);
-  addBox(4,4,.25,mats.wall,-4,2,depth/2);
-  addBox(4,4,.25,mats.wall,4,2,depth/2);
-  addBox(4,4,.25,mats.wall,0,3.8,depth/2);
+  // Rückwand: nur im Archiv eine exakt auf die Tür abgestimmte Öffnung.
+  // Alle anderen Räume erhalten eine durchgehende Wand ohne unbeabsichtigte Lücken.
+  if(kind==='archive'){
+   addBox(4.8,4,.25,mats.wall,-3.6,2,depth/2);
+   addBox(4.8,4,.25,mats.wall,3.6,2,depth/2);
+   addBox(width,.8,.25,mats.wall,0,3.6,depth/2);
+  }else{
+   addBox(width,4,.25,mats.wall,0,2,depth/2);
+  }
   addDetail(width,.12,depth,trim,0,3.82,0);
   for(const z of [-5.7,5.7])addDetail(width,.16,.12,wood2,0,.18,z);
   for(const x of [-5.7,5.7])addDetail(.12,.16,depth,x===-5.7?wood2:trim,x,.18,0);
