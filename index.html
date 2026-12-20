@@ -189,18 +189,36 @@ function makeRoom(kind){
   ceilingLamp.position.set(0,3.35,0);scene.add(ceilingLamp);
   const wallLamp=new THREE.PointLight(0xffc987,2.5,7,2);
   wallLamp.position.set(4.9,2.65,-1.5);scene.add(wallLamp);
-  // Hochwertige, maßstabsgetreue GLB-Möbel statt einfacher Quader.
-  // Die Modelle enthalten eigene Stoff-, Holz- und Metallmaterialien.
+  // Raumbezogene Möblierung: Möbel stehen passend zur Nutzung und lassen Suchbereiche frei.
   const assetToken=sceneToken;
-  // Echte GLB-Requisiten aus einer CC0-Bibliothek, auf Raummaß skaliert.
-  addRoomAsset(ASSETS.bookshelf,4.55,0,-3.9,2.15,0,assetToken);
-  addRoomAsset(ASSETS.chair,-1.65,0,-.45,1.05,Math.PI,assetToken);
-  addRoomAsset(ASSETS.carpet,0,.025,.25,3.6,0,assetToken);
+  if(currentPlace==='archive'){
+   addRoomAsset(ASSETS.bookshelf,-4.55,0,-3.75,2.25,0,assetToken);
+   addRoomAsset(ASSETS.chair,-.25,0,2.75,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.drawer,4.55,0,2.45,1.5,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.sofa,3.15,0,-.15,2.2,Math.PI/2,assetToken);
+  }else if(currentPlace==='flat'){
+   addRoomAsset(ASSETS.bedKing,3.35,0,2.55,2.35,Math.PI,assetToken);
+   addRoomAsset(ASSETS.drawer,4.55,0,-2.25,1.45,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,-2.55,0,3.0,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.sofa,-1.8,0,-2.8,2.2,0,assetToken);
+  }else if(currentPlace==='hospital'){
+   addRoomAsset(ASSETS.bed,3.25,0,2.55,2.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.drawer,-4.55,0,-2.45,1.45,Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,-1.6,0,2.9,1.0,Math.PI,assetToken);
+  }else if(currentPlace==='villa'){
+   addRoomAsset(ASSETS.sofa,-3.1,0,2.8,2.25,Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.drawer,4.55,0,-2.55,1.45,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,2.65,0,3.1,1.0,Math.PI,assetToken);
+   addRoomAsset(ASSETS.carpet,0,.025,.1,3.6,0,assetToken);
+  }else if(['lab','factory'].includes(currentPlace)){
+   addRoomAsset(ASSETS.drawer,4.55,0,2.4,1.45,-Math.PI/2,assetToken);
+   addRoomAsset(ASSETS.chair,-2.3,0,3.0,1.0,Math.PI,assetToken);
+  }else if(['station','hq'].includes(currentPlace)){
+   addRoomAsset(ASSETS.bookshelf,4.55,0,-3.7,2.1,0,assetToken);
+   addRoomAsset(ASSETS.chair,-2.2,0,3.0,1.0,Math.PI,assetToken);
+  }
+  if(!['forest','city'].includes(currentPlace))addRoomAsset(ASSETS.carpet,0,.025,.25,3.2,0,assetToken);
   addRoomAsset(ASSETS.curtains,-4.35,0,-5.45,2.3,0,assetToken);
-  addRoomAsset(ASSETS.drawer,-4.65,0,2.35,1.45,Math.PI/2,assetToken);
-  if(currentPlace==='flat')addRoomAsset(ASSETS.bedKing,3.05,0,2.65,2.25,Math.PI,assetToken);
-  if(currentPlace==='hospital')addRoomAsset(ASSETS.bed,3.05,0,2.65,2.0,Math.PI,assetToken);
-  if(currentPlace==='archive')addRoomAsset(ASSETS.sofa,2.85,0,2.65,2.25,Math.PI,assetToken);
   // Zusätzliche, ortsspezifische Ausstattung für klar unterscheidbare Räume.
   if(currentPlace==='flat'){
    const kitchen=new THREE.MeshStandardMaterial({color:0x39464d,roughness:.65});
@@ -321,37 +339,37 @@ function buildLocation(id){
  currentPlace=id;const p=places.find(x=>x.id===id);clearScene();setupLighting(p.kind);makeRoom(p.kind);camera.position.set(0,1.7,4.7);yaw=0;pitch=0;driving=false;
  $('placeName').textContent=p.name.toUpperCase();$('chapter').textContent='KAPITEL '+(chapterIndex+1)+' · '+chapters[chapterIndex].title.toUpperCase();
  if(testMode){const marker=addBox(.7,.7,.7,mats.gold,0,.35,-2);addTarget(marker,'Testkonsole','Freier Testmodus ohne Story-Aufgaben.',()=>openModal('TESTKONSOLE','Du befindest dich im freien Testmodus. Alle zehn Orte sind freigeschaltet. Story-Hinweise und Kapitel-Fortschritt sind deaktiviert.'));visited.add(id);updateHud();drawMap();return}
- const genericDoc=addBox(.55,.025,.42,mats.paper,-2.1,1.1,-1.72,false);
- addTarget(genericDoc,'Lose Notiz','Ein Papier liegt offen auf dem Schreibtisch.',()=>{if(id==='archive')clue('archive_note','Notiz aus dem Archiv','„Wenn du die Wahrheit suchst, beginne dort, wo die Akten enden. Drei Ziffern öffnen den ersten Verschluss.“');else clue('doc_'+id,'Dokument: '+p.name,'Ein Dokument verbindet diesen Ort mit dem Projekt 017. Die Akte wurde absichtlich unvollständig gemacht.')});
+ // Keine frei herumliegende Standardnotiz mehr: Hinweise sind nur an passenden Suchorten platziert.
  if(id==='archive'){
-  const key=new THREE.Mesh(new THREE.TorusGeometry(.13,.035,8,18),mats.gold);key.rotation.x=Math.PI/2;key.position.set(3.9,1.45,-4.3);scene.add(key);addTarget(key,'Metallanhänger 017','Ein Anhänger mit einer eingravierten Nummer.',()=>clue('key017','Schlüsselanhänger 017','Auf der Rückseite steht: „017“. Das ist vermutlich der erste Zahlencode.'));
+  const key=new THREE.Mesh(new THREE.TorusGeometry(.095,.026,8,18),mats.gold);key.rotation.x=Math.PI/2;key.position.set(-4.42,.78,-3.15);scene.add(key);addTarget(key,'Metallanhänger 017','Zwischen den unteren Aktenordnern blitzt etwas Metallisches hervor.',()=>clue('key017','Schlüsselanhänger 017','Auf der Rückseite steht: „017“. Das ist vermutlich der erste Zahlencode.'));
   const board=addBox(.9,.65,.035,mats.red,-4.5,2.5,-5.82,false);addTarget(board,'Archivtafel','ARCHIVBEREICH 017.',()=>clue('board017','Archivmarkierung','ARCHIVBEREICH 017 – Zugang nur mit persönlicher Freigabe.'));
   const pad=addBox(.48,.58,.09,mats.dark,1.35,1.55,5.78,false);addTarget(pad,'Zahlenschloss','Ein dreistelliges Zahlenschloss.',()=>codePuzzle());
   const door=addBox(2.4,3.2,.22,mats.wood,0,1.6,5.9);addTarget(door,'Stahltür','Die Tür führt tiefer in das Archiv.',()=>{if(!storyFlags.archiveSolved){toast('Verschlossen. Finde Hinweise und löse das Zahlenschloss.');return}storyFlags.archiveDoor=true;door.visible=false;const wallIndex=solids.findIndex(s=>Math.abs(s.x)<.01&&Math.abs(s.z-5.9)<.3);if(wallIndex>=0)solids.splice(wallIndex,1);chapterIndex=1;unlockChapter(2);openModal('KAPITEL 1 ABGESCHLOSSEN','Hinter der Tür erscheint eine Nachricht: „Du bist nicht der Erste, der nach Elias sucht.“ Die Spur führt zum alten Krankenhaus.');});
   addNPC('Mara Voss',-1.5,2.2,0x344a60,()=>{if(clues.includes('key017')){dialogueTrust++;return 'Mara blickt auf den Anhänger. „017... Diese Akte dürfte nicht mehr existieren. Wer hat Ihnen das gegeben?“'}return '„Sie sind nicht auf der Besucherliste. Wer hat Sie hierhergeschickt?“'});
  }else if(id==='flat'){
   addNPC('Jonas Weber',2,1,0x3e4a55,()=> '„Elias Winter? Der Fall wurde geschlossen. Zumindest offiziell. Ich kann Ihnen eine Adresse geben: das Archiv.“');
-  const photo=addBox(.35,.03,.45,mats.paper,-2,1.1,-1.7,false);addTarget(photo,'Familienfoto','Ein altes Foto von Noah und Elias.',()=>clue('elias_photo','Foto von Elias','Auf der Rückseite steht ein Datum: drei Tage vor Elias’ Verschwinden. Darunter: „Wenn etwas passiert, suche 017.“'));
+  const photo=addBox(.24,.018,.32,mats.paper,3.42,.43,2.22,false);addTarget(photo,'Familienfoto','Unter der Bettkante steckt ein dünner Papierabzug.',()=>clue('elias_photo','Foto von Elias','Auf der Rückseite steht ein Datum: drei Tage vor Elias’ Verschwinden. Darunter: „Wenn etwas passiert, suche 017.“'));
  }else if(id==='hospital'){
   addNPC('Dr. Keller',2,1,0x53604f,()=> '„Raum 017 war kein gewöhnliches Labor. Mehr sage ich hier nicht.“');
-  const file=addBox(.7,.04,.5,mats.paper,-2,1.1,-1.7,false);addTarget(file,'Patientenakte','Eine teilweise geschwärzte Akte.',()=>{clue('patient_file','Patientenakte 017','Die Akte belegt, dass Elias das Krankenhaus kurz vor seinem Verschwinden besucht hat. Ein Laborcode verweist auf die Forschungseinrichtung.');unlocked.add('lab')});
+  const file=addBox(.32,.025,.46,mats.paper,3.35,.42,2.18,false);addTarget(file,'Patientenakte','Ein Aktenrand ist unter der Matratze eingeklemmt.',()=>{clue('patient_file','Patientenakte 017','Die Akte belegt, dass Elias das Krankenhaus kurz vor seinem Verschwinden besucht hat. Ein Laborcode verweist auf die Forschungseinrichtung.');unlocked.add('lab')});
  }else if(id==='lab'){
-  const machine=addBox(1.4,1.8,.8,mats.metal,2, .9,-1);addTarget(machine,'Versuchsgerät','Ein altes Gerät mit einem nummerierten Schalter.',()=>{clue('lab_log','Laborprotokoll','Versuchsprotokoll: „Subjekt E.W. – Transfer in den Außenstandort.“ Ein Standortkürzel verweist auf die Fabrik.');unlocked.add('factory')});
+  const machine=addBox(1.4,1.8,.8,mats.metal,2,.9,-1);addTarget(machine,'Versuchsgerät','Ein altes Gerät mit einem nummerierten Schalter.',()=>openModal('VERSUCHSGERÄT','Das Gerät ist ohne Protokoll nicht zu bedienen.'));
+  const log=addBox(.28,.025,.38,mats.paper,-.25,1.18,-4.48,false);addTarget(log,'Laborprotokoll','Hinter dem Bedienpult steckt ein gefalteter Ausdruck.',()=>{clue('lab_log','Laborprotokoll','Versuchsprotokoll: „Subjekt E.W. – Transfer in den Außenstandort.“ Ein Standortkürzel verweist auf die Fabrik.');unlocked.add('factory')});
  }else if(id==='city'){
   addNPC('Passantin',-2,1,0x4c5b64,()=> '„Das alte Krankenhaus? Seit Jahren geschlossen. Aber nachts stehen dort manchmal Autos.“');
-  const poster=addBox(.9,1.1,.04,mats.red,4,1.5,-5.8,false);addTarget(poster,'Vermisstenplakat','Ein verblasstes Plakat.',()=>clue('poster','Vermisstenplakat','Elias Winter – vermisst. Ein handschriftlicher Zusatz lautet: „Er war nicht allein.“'));
+  const poster=addBox(.62,.78,.035,mats.red,5.72,1.55,1.1,false);addTarget(poster,'Vermisstenplakat','Ein halb abgerissenes Plakat hängt hinter dem Wartehäuschen.',()=>clue('poster','Vermisstenplakat','Elias Winter – vermisst. Ein handschriftlicher Zusatz lautet: „Er war nicht allein.“'));
  }else if(id==='factory'){
-  const crate=addBox(1.2,.9,.9,mats.wood,2,.45,-1);addTarget(crate,'Metallkiste','Die Kiste trägt das Symbol des Zirkels.',()=>{clue('circle_symbol','Zirkelsymbol','Fünf Gesichter umgeben ein leeres Zentrum. Das Symbol taucht auch in einer alten U-Bahn-Karte auf.');unlocked.add('station')});
+  const crate=addBox(1.2,.9,.9,mats.wood,4.55,.45,-1.8);addTarget(crate,'Metallkiste','Eine schwere Kiste steht halb hinter einer Rohrleitung.',()=>{clue('circle_symbol','Zirkelsymbol','Fünf Gesichter umgeben ein leeres Zentrum. Das Symbol taucht auch in einer alten U-Bahn-Karte auf.');unlocked.add('station')});
  }else if(id==='station'){
-  const map=addBox(1.2,.7,.04,mats.paper,-3,1.6,-5.8,false);addTarget(map,'Linienplan','Ein alter U-Bahn-Plan mit markiertem Treffpunkt.',()=>{clue('metro_map','U-Bahn-Plan','Eine Markierung liegt nahe einer Villa am Stadtrand.');unlocked.add('villa')});
+  const map=addBox(.38,.28,.025,mats.paper,-.78,.79,3.12,false);addTarget(map,'Linienplan','Ein gefalteter Linienplan steckt unter der Sitzbank.',()=>{clue('metro_map','U-Bahn-Plan','Eine Markierung liegt nahe einer Villa am Stadtrand.');unlocked.add('villa')});
  }else if(id==='villa'){
   addNPC('Jonas Weber',2,1,0x3e4a55,()=> '„Fünf Mitglieder. Fünf Identitäten. Finden Sie heraus, wer die Aussagen gefälscht hat.“');
-  const letter=addBox(.6,.03,.4,mats.paper,-2,1.1,-1.7,false);addTarget(letter,'Versiegelter Brief','Ein Brief mit fünf Unterschriften.',()=>{clue('five_faces','Die fünf Gesichter','Die Unterschriften gehören zu fünf Zirkel-Mitgliedern. Mara Voss ist als „Archivar“ verzeichnet. Der Treffpunkt liegt im Waldgebiet.');unlocked.add('forest')});
+  const letter=addBox(.28,.02,.38,mats.paper,1.5,.78,2.58,false);addTarget(letter,'Versiegelter Brief','Im Schatten der Tischplatte ist eine versiegelte Ecke zu erkennen.',()=>{clue('five_faces','Die fünf Gesichter','Die Unterschriften gehören zu fünf Zirkel-Mitgliedern. Mara Voss ist als „Archivar“ verzeichnet. Der Treffpunkt liegt im Waldgebiet.');unlocked.add('forest')});
  }else if(id==='forest'){
-  const marker=addBox(.5,1.2,.5,mats.red,0,.6,-3);addTarget(marker,'Wegmarkierung','Ein rotes Zeichen am Baum.',()=>{clue('forest_mark','Wegmarkierung','Die Markierung zeigt zum Hauptquartier des Zirkels.');unlocked.add('hq')});
+  const marker=addBox(.22,.42,.055,mats.red,0,1.85,5.34,false);addTarget(marker,'Wegmarkierung','Ein verblasstes rotes Zeichen ist auf der Rückseite eines nahen Baumstamms eingeritzt.',()=>{clue('forest_mark','Wegmarkierung','Die Markierung zeigt zum Hauptquartier des Zirkels.');unlocked.add('hq')});
  }else if(id==='hq'){
   addNPC('Mara Voss / Archivar',-1,1,0x202c38,()=> '„Sie haben die Akten gefunden. Elias wollte Sie schützen. Jetzt müssen Sie entscheiden, ob die Wahrheit wichtiger ist als die Menschen, die sie zerstören könnte.“');
-  const final=addBox(.8,.04,.5,mats.paper,-2,1.1,-1.7,false);addTarget(final,'Die letzte Akte','Eine Akte mit Elias’ Handschrift.',()=>finalChoice());
+  const final=addBox(.34,.025,.46,mats.paper,.38,.72,.4,false);addTarget(final,'Die letzte Akte','In der unteren Ablage des Lageplantisches liegt eine schmale Akte.',()=>finalChoice());
  }
  // Testmodus: freie Ortswechsel und Interaktionsobjekte
  if(testMode){const marker=addBox(.7,.7,.7,mats.gold,0,.35,-2);addTarget(marker,'Testkonsole','Testwerkzeug für Kapitel und Szenen.',()=>openModal('TESTKONSOLE','Du kannst alle zehn Orte über die Karte besuchen. Testfortschritt ist getrennt vom Story-Spielstand.'))}
