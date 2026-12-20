@@ -1,0 +1,286 @@
+{
+  "game": "PROJECT: UNKNOWN",
+  "version": "1.0-design",
+  "language": "de",
+  "setting": "Berlin, 2026",
+  "protagonist": {
+    "name": "Noah Winter",
+    "age": 19,
+    "goal": "Den verschwundenen Bruder Elias finden."
+  },
+  "premise": "Drei Jahre nach Elias' Verschwinden erhält Noah einen anonymen Brief. Die Spur führt in ein verborgenes Archiv und zur Organisation Der Zirkel.",
+  "characters": [
+    {
+      "id": "mara",
+      "name": "Mara Voss",
+      "role": "Archivarin / zweite Identität: Archivar",
+      "secret": "Sie verwaltet die Akten des Zirkels und kennt Elias' letzte Untersuchung.",
+      "dialogue": [
+        {
+          "condition": "first_meeting",
+          "line": "Sie sind nicht auf der Besucherliste. Wer hat Sie hierhergeschickt?"
+        },
+        {
+          "condition": "found_017",
+          "line": "Die Nummer 017... Wo haben Sie das gesehen? Diese Akte dürfte nicht mehr existieren."
+        },
+        {
+          "condition": "trust_low",
+          "line": "Ich kann Ihnen nicht helfen. Gehen Sie, bevor jemand bemerkt, dass Sie hier waren."
+        }
+      ]
+    },
+    {
+      "id": "jonas",
+      "name": "Jonas Weber",
+      "role": "Ermittler",
+      "secret": "Er hat einen Teil der damaligen Vermisstenakte zurückgehalten.",
+      "dialogue": [
+        {
+          "condition": "first_meeting",
+          "line": "Elias Winter? Der Fall wurde geschlossen. Zumindest offiziell."
+        },
+        {
+          "condition": "show_photo",
+          "line": "Dieses Foto wurde aus der Ermittlungsakte entfernt. Woher haben Sie es?"
+        }
+      ]
+    },
+    {
+      "id": "keller",
+      "name": "Dr. Keller",
+      "role": "Wissenschaftler",
+      "secret": "Er leitete die Versuche in Raum 017 und bereut seine Beteiligung.",
+      "dialogue": [
+        {
+          "condition": "first_meeting",
+          "line": "Raum 017 war kein gewöhnliches Labor. Mehr sage ich hier nicht."
+        },
+        {
+          "condition": "show_document",
+          "line": "Wenn dieses Dokument echt ist, dann ist der Zirkel noch aktiv."
+        }
+      ]
+    },
+    {
+      "id": "elias",
+      "name": "Elias Winter",
+      "role": "Noahs älterer Bruder",
+      "secret": "Er hat sein Verschwinden geplant, um Noah vor dem Zirkel zu schützen.",
+      "dialogue": []
+    }
+  ],
+  "chapters": [
+    {
+      "id": 1,
+      "title": "Das Archiv",
+      "locations": [
+        "noah_flat",
+        "secret_archive"
+      ],
+      "objective": "Den Brief untersuchen, das Archiv betreten und den ersten Zugangscode finden.",
+      "beats": [
+        "Noah erhält einen anonymen Brief.",
+        "Im Archiv findet er einen Anhänger mit 017.",
+        "Die Archivarin Mara Voss reagiert auffällig auf die Nummer.",
+        "Hinter der Stahltür erscheint eine Nachricht über Elias."
+      ],
+      "puzzle": {
+        "type": "code",
+        "answer": "017",
+        "clues": [
+          "Anhänger mit der Kennzeichnung 017",
+          "Wandtafel: Archivbereich 017"
+        ],
+        "reward": "Zugang zu Raum 017"
+      }
+    },
+    {
+      "id": 2,
+      "title": "Raum 017",
+      "locations": [
+        "old_hospital",
+        "research_facility"
+      ],
+      "objective": "Die Verbindung zwischen dem alten Krankenhaus und der Forschungseinrichtung aufdecken.",
+      "beats": [
+        "Ein Foto löst einen kurzen Flashback aus.",
+        "Dr. Keller bestreitet zunächst, Elias gekannt zu haben.",
+        "Dokumente belegen, dass Raum 017 Teil eines geheimen Projekts war.",
+        "Noah findet Elias' persönliche Notiz."
+      ],
+      "puzzle": {
+        "type": "logic_and_documents",
+        "answer": "Kombination aus Laborprotokoll, Patientenliste und Zeitstempel",
+        "reward": "Zugang zur Mitgliederliste des Zirkels"
+      }
+    },
+    {
+      "id": 3,
+      "title": "Die fünf Gesichter",
+      "locations": [
+        "old_factory",
+        "abandoned_station",
+        "member_villa"
+      ],
+      "objective": "Fünf Mitglieder identifizieren und ihre widersprüchlichen Aussagen vergleichen.",
+      "beats": [
+        "Jonas Weber gibt eine unvollständige Ermittlungsakte heraus.",
+        "In der Fabrik findet Noah ein Symbol des Zirkels.",
+        "In der Station lässt sich eine verschlüsselte Nachricht entschlüsseln.",
+        "In der Villa wird Mara mit einer zweiten Identität in Verbindung gebracht."
+      ],
+      "puzzle": {
+        "type": "testimony_comparison",
+        "answer": "Die Aussagen anhand von Zeiten, Orten und Dokumenten korrekt zuordnen",
+        "reward": "Der geheime Treffpunkt des Zirkels"
+      }
+    },
+    {
+      "id": 4,
+      "title": "Der Zirkel",
+      "locations": [
+        "forest_area",
+        "secret_headquarters"
+      ],
+      "objective": "Das Hauptquartier erreichen und die Rolle von Elias verstehen.",
+      "beats": [
+        "Ein gesperrter Weg zwingt Noah zu einer alternativen Route.",
+        "Ein Flashback zeigt Elias' letzte bekannte Entscheidung.",
+        "Mara tritt als Archivar auf.",
+        "Noah entdeckt, dass Elias nicht einfach entführt wurde."
+      ],
+      "puzzle": {
+        "type": "environmental_mechanism",
+        "answer": "Drei Mechanismen anhand der Hinweise aus den vorherigen Orten aktivieren",
+        "reward": "Zugang zur letzten Akte"
+      }
+    },
+    {
+      "id": 5,
+      "title": "Die letzte Akte",
+      "locations": [
+        "secret_headquarters",
+        "noah_flat"
+      ],
+      "objective": "Elias finden und entscheiden, was mit den Beweisen geschieht.",
+      "beats": [
+        "Noah findet Elias und erfährt den Grund seines Verschwindens.",
+        "Mara erklärt ihre Rolle im Zirkel.",
+        "Die gesammelten Beweise bestimmen, wem Noah vertrauen kann.",
+        "Die letzte Entscheidung verändert den Ausgang."
+      ],
+      "endings": [
+        {
+          "id": "truth",
+          "title": "Die Wahrheit",
+          "condition": "Alle zentralen Beweise gesammelt und Elias vertraut",
+          "summary": "Noah veröffentlicht die Beweise und deckt die Organisation auf."
+        },
+        {
+          "id": "silence",
+          "title": "Stille Akte",
+          "condition": "Zu wenige Beweise oder Vertrauen verspielt",
+          "summary": "Der Zirkel bleibt im Verborgenen; Noah nimmt Elias mit und verschwindet aus Berlin."
+        },
+        {
+          "id": "inside",
+          "title": "Der Archivar",
+          "condition": "Mara vertraut Noah und Noah entscheidet sich für ihren Weg",
+          "summary": "Noah übernimmt die Kontrolle über das Archiv – und erkennt zu spät den Preis."
+        }
+      ]
+    }
+  ],
+  "locations": [
+    {
+      "id": "noah_flat",
+      "name": "Noahs Wohnung",
+      "region": "Berlin",
+      "unlock": "Start"
+    },
+    {
+      "id": "city_center",
+      "name": "Berliner Innenstadt",
+      "region": "Berlin",
+      "unlock": "Kapitel 1"
+    },
+    {
+      "id": "secret_archive",
+      "name": "Geheimes Archiv",
+      "region": "Berlin",
+      "unlock": "Start durch Brief"
+    },
+    {
+      "id": "old_factory",
+      "name": "Alte Fabrik",
+      "region": "Industriegebiet",
+      "unlock": "Kapitel 3"
+    },
+    {
+      "id": "abandoned_station",
+      "name": "Verlassene U-Bahn-Station",
+      "region": "Berlin",
+      "unlock": "Kapitel 3"
+    },
+    {
+      "id": "old_hospital",
+      "name": "Altes Krankenhaus",
+      "region": "Berlin",
+      "unlock": "Kapitel 2"
+    },
+    {
+      "id": "forest_area",
+      "name": "Waldgebiet",
+      "region": "Umgebung",
+      "unlock": "Kapitel 4"
+    },
+    {
+      "id": "member_villa",
+      "name": "Villa eines Zirkel-Mitglieds",
+      "region": "Umgebung",
+      "unlock": "Kapitel 3"
+    },
+    {
+      "id": "research_facility",
+      "name": "Forschungseinrichtung",
+      "region": "Industriegebiet",
+      "unlock": "Kapitel 2"
+    },
+    {
+      "id": "secret_headquarters",
+      "name": "Hauptquartier des Zirkels",
+      "region": "Umgebung",
+      "unlock": "Kapitel 4"
+    }
+  ],
+  "systems": {
+    "difficulty": {
+      "easy": "Hinweise früh und klar; Rätsel mit zusätzlichen Markierungen.",
+      "medium": "Hinweise nach Untersuchung; ausgewogene Rätsel.",
+      "hard": "Wenige Hinweise; Zusammenhänge müssen selbst erkannt werden."
+    },
+    "hintLevels": [
+      "Orientierung auf den relevanten Bereich",
+      "Hinweis auf den entscheidenden Zusammenhang",
+      "Konkreter Lösungshinweis"
+    ],
+    "scareLevel": "Mittel; seltene, storygebundene Schreckmomente, keine grafische Darstellung.",
+    "persistence": [
+      "Geöffnete Schubladen",
+      "Verschobene Bilder",
+      "Aktivierte Mechanismen",
+      "Entnommene Gegenstände",
+      "Entscheidungen und Dialogzustände"
+    ],
+    "inventory": [
+      "Schlüssel",
+      "Taschenlampe",
+      "UV-Lampe",
+      "Notizbuch",
+      "Fotos",
+      "Dokumente",
+      "Werkzeuge"
+    ]
+  }
+}
