@@ -17,7 +17,7 @@
 <p class="small">Wähle einen Bereich. Im Adminpanel kannst du die Welt ohne Story frei testen.</p>
 </div><div class="start-info hudbox"><b>AKTE 017</b><p>Berlin, 2026. Dein Bruder Elias ist seit drei Jahren verschwunden. Ein anonymer Brief führt dich zu einem geheimen Archiv.</p><p class="small">Erkunde Orte, sprich mit Personen, sammle Beweise und entscheide, wem du vertraust.</p><div class="start-status"><span>5 KAPITEL</span><span>10 ORTE</span><span>3 ENDEN</span></div></div></div>
 <p class="small">Online-Koop und Sprachchat benötigen einen zusätzlichen Server. Sie sind in diesem Build noch nicht aktiv.</p>
-<p class="small">3D-Modelle: CHAR-02 (CC0-Basis, Mixamo-Animationen); Möbel von Prop Commons (CC0). Modelle werden bei Internetverbindung geladen.</p>
+<p class="small">3D-Modelle: CHAR-02 (CC0-Basis, Mixamo-Animationen); Schreibtisch, Bücherregal und Sofa von Prop Commons (CC0). Modelle werden bei Internetverbindung geladen.</p>
 </div></div>
 <div class="modal" id="skinsModal"><div class="panel"><p class="kicker">CHARAKTERANPASSUNG</p><h2>SKINS</h2><p class="small">Wähle deine Spielfigur und passe deinen Namen an.</p>
 <label>Spielername</label><input id="skinName" maxlength="18" value="Noah">
@@ -59,6 +59,7 @@ const gltfLoader=new GLTFLoader(),modelCache=new Map(),modelMixers=[];
 let sceneToken=0;
 function getGLTF(url){if(!modelCache.has(url))modelCache.set(url,gltfLoader.loadAsync(url));return modelCache.get(url)}
 function addRoomAsset(url,x,y,z,scale=1,rotation=0,token=sceneToken){
+ if(!url)return;
  getGLTF(url).then(gltf=>{if(token!==sceneToken)return;const model=cloneSkeleton(gltf.scene);model.position.set(x,y,z);model.scale.setScalar(scale);model.rotation.y=rotation;model.traverse(o=>{if(o.isMesh){o.castShadow=true;o.receiveShadow=true}});scene.add(model)}).catch(err=>console.warn('3D-Modell konnte nicht geladen werden:',url,err));
 }
 const ASSETS={
@@ -67,10 +68,10 @@ const ASSETS={
  businessWoman:'https://raw.githubusercontent.com/UranusMinh/char-viewer/main/models/CHAR-02.glb',
  doctor:'https://raw.githubusercontent.com/UranusMinh/char-viewer/main/models/CHAR-02.glb',
  desk:'https://propcommons.github.io/propcommons/assets/mattashes/office-desk/v2/model.glb',
- chair:'https://propcommons.github.io/propcommons/assets/mattashes/kitchen-chair/v2/model.glb',
+ chair:null,
  shelf:'https://propcommons.github.io/propcommons/assets/mattashes/bookshelf/v2/model.glb',
- bed:'https://propcommons.github.io/propcommons/assets/mattashes/double-bed/v2/model.glb',
- lamp:'https://propcommons.github.io/propcommons/assets/mattashes/desk-lamp/v1/model.glb',
+ bed:null,
+ lamp:null,
  sofa:'https://propcommons.github.io/propcommons/assets/mattashes/sofa/v1/model.glb'
 };
 let yaw=0,pitch=0,keys={},objects=[],solids=[],inventory=[],clues=[],visited=new Set(),unlocked=new Set(['flat','city','archive']),storyFlags={},currentPlace='archive',chapterIndex=0,difficulty='medium',testMode=false,playerName='Noah',hintStep=0,dialogueTrust=0;
